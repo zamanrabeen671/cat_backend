@@ -1,0 +1,39 @@
+scalar Date
+
+type User {
+	id: Int!
+	surname: String
+	firstName: String
+	fullName: String
+	email: String!
+    businessUnitId: Int
+    customerAdminId: Int
+	status: Date
+}
+type AuthPayload {
+	token: String!
+	user: User!
+}
+type Query {
+	user(id: Int!): User
+	allUsers: [User!]!
+	me: User
+	test: [Test]!
+}
+type Test {
+	id: Int!
+	firstName: String!
+}
+type BusinessUnit {
+	name:String
+    geography:String
+    fte:String
+    description:String
+    status:Boolean
+    parentBusinessUnitId: Int
+}
+type Mutation {
+	registerUser(surname: String, firstName: String!,fullName: String, email: String!, password: String!, description: String): AuthPayload!
+	login(email: String!, password: String!): AuthPayload!
+    createBusinessUnit(name:String, geography:String, fte:String, description:String, status:Boolean, parentBusinessUnitId: Int):BusinessUnit!
+}

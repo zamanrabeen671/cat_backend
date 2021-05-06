@@ -1,0 +1,54 @@
+type BusinessUnit {
+  id: Int!
+  name: String
+  geography: String
+  fte: Int
+  description: String
+  status: Boolean
+  parentBusinessUnitId: Int
+  parentBusinessUnit: BusinessUnit
+}
+input BusinessUnitFilter {
+  q: String
+  id: Int
+  name: String
+  geography: String
+  fte: Int
+  description: String
+  status: Boolean
+  parentBusinessUnitId: Int
+}
+type BusinessUnitPage {
+  items: [BusinessUnit]
+  totalCount: Int
+}
+extend type Query {
+  businessUnit(id: Int!): BusinessUnit
+  allBusinessUnits(
+    page: Int
+    perPage: Int
+    sortField: String
+    sortOrder: String
+    filter: BusinessUnitFilter
+  ): BusinessUnitPage
+}
+type Mutation {
+  createBusinessUnit(
+    name: String
+    geography: String
+    fte: Int
+    description: String
+    status: Boolean = true
+    parentBusinessUnitId: Int
+  ): BusinessUnit!
+  updateBusinessUnit(
+    id: Int!
+    name: String
+    geography: String
+    fte: Int
+    description: String
+    status: Boolean
+    parentBusinessUnitId: Int
+  ): BusinessUnit!
+  deleteBusinessUnit(id: Int): Void
+}

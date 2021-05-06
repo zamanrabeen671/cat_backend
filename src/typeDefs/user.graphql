@@ -1,0 +1,82 @@
+type User {
+	id: Int!
+	surname: String
+	firstName: String
+	fullName: String
+	email: String!
+	companyName: String
+	location: String
+	isManagedService: Boolean
+    customerAdminName: String
+    isSuperAdmin: Boolean
+    isCustomerAdmin: Boolean
+    description: String
+    industry: String
+	status: Boolean
+	businessUnit: BusinessUnit
+    roles: [Role]
+}
+
+type AuthPayload {
+	token: String!
+	user: User!
+}
+
+type UserPage {
+  items: [User]
+  totalCount: Int
+}
+
+input UserFilter {
+    q: String
+    id: Int
+    surname: String
+    firstName: String
+    fullName: String
+    email: String
+    companyName: String
+    location: String
+    isManagedService: Boolean
+    customerAdminName: String
+    description: String
+    status: Boolean
+    businessUnitId: Int
+    industry: String
+    roles: [Int]
+    role_names: [String]
+}
+
+extend type Query {
+    user(id: Int!): User
+    allUsers(
+        page: Int
+        perPage: Int
+        sortField: String
+        sortOrder: String
+        filter: UserFilter
+    ): UserPage
+	me: User
+}
+
+extend type Mutation {
+	createUser(surname: String, firstName: String!, fullName: String!, email: String!, companyName: String, location: String, industry: String, isManagedService: Boolean, customerAdminName: String, description: String, businessUnitId: Int, roles: [Int!]): User!
+	registerUser(surname: String, firstName: String!,fullName: String, email: String!, password: String!, description: String): AuthPayload!
+	login(email: String!, password: String!): AuthPayload!
+	assignRole(userId: Int!, roleId: Int!): User!
+    updateUser(
+        id: Int!
+        surname: String
+        firstName: String
+        fullName: String
+        email: String
+        companyName: String
+        location: String
+        industry: String
+        isManagedService: Boolean
+        customerAdminName: String
+        description: String
+        status: Boolean
+        businessUnitId: Int
+        roles: [Int!]
+    ): User!
+}

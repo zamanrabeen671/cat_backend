@@ -1,0 +1,38 @@
+{
+  "name": "cat",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "migrate": " sequelize db:migrate",
+    "dev": "nodemon src/server --exec babel-node -e js",
+    "start": "node src/server",
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "debug": "nodemon --inspect src/server --exec babel-node -e js"
+  },
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "apollo-server": "^2.23.0",
+    "babel-cli": "^6.26.0",
+    "babel-preset-env": "^1.7.0",
+    "babel-preset-stage-0": "^6.24.1",
+    "bcryptjs": "^2.4.3",
+    "caniuse-lite": "^1.0.30001214",
+    "dotenv": "^8.2.0",
+    "faker": "^5.5.3",
+    "graphql": "^15.5.0",
+    "graphql-tools": "^7.0.4",
+    "jsonwebtoken": "^8.5.1",
+    "lodash": "^4.17.21",
+    "node-cache": "^5.1.2",
+    "pg": "^8.6.0",
+    "sequelize": "^6.6.2",
+    "typescript": "^4.2.4"
+  },
+  "devDependencies": {
+    "@babel/preset-env": "^7.13.15",
+    "nodemon": "^2.0.7",
+    "sequelize-cli": "^6.2.0"
+  }
+}

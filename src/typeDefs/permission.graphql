@@ -1,0 +1,46 @@
+type Permission {
+	id: Int!
+	name: String!
+	description: String
+	resource: String!
+	action: [String!]!
+	allow: Boolean!
+}
+
+type PermissionPage {
+    items: [Permission]
+    totalCount: Int
+}
+
+input PermissionFilter {
+    q: String
+    id: Int
+	name: String
+	description: String
+	resource: String
+	action: [String]
+	allow: Boolean
+}
+
+extend type Query {
+    permission(id: Int!): Permission
+    allPermissions(
+        page: Int
+        perPage: Int
+        sortField: String
+        sortOrder: String
+        filter: PermissionFilter
+    ): PermissionPage
+}
+
+extend type Mutation {
+	createPermission(name: String!, description: String, resource: String!, action: [String!]!): Permission!
+    updatePermission(
+        id: Int!
+        name: String!
+        description: String
+        resource: String!
+        action: [String!]!
+    ): Permission!
+    deletePermission(id: Int): Void
+}

@@ -1,0 +1,52 @@
+require('dotenv').config();
+const { ApolloServer } = require('apollo-server');
+const { validateToken } = require("./utils/authService");
+import gql from 'graphql-tag';
+const typeDefs = require('./typeDefs');
+import _ from 'lodash';
+import {
+    baseResolver,
+    userResolver,
+    roleResolver,
+    permissionResolver,
+    businessUnitResolver
+} from "./resolvers";
+import { AuthenticationError } from "apollo-server";
+
+
+const env = process.env.NODE_ENV || 'development';
+
+const baseTypeDefs = gql`
+    scalar Date
+    scalar Void
+    type Query
+`
+
+const context = async ({ req }) => {
+    if (req.body.query.match("login")) return {};
+    // if (req.body.query.match("IntrospectionQuery")) return {};
+    // console.log(req.body.query)
+
+    const authorizationHeader = req.headers.authorization || '';
+    const token = authorizationHeader.split(' ')[1];
+
+    if (!token) throw new AuthenticationError("Authentication token is required.")
+    // throw new Error("Authentication token is required.");
+
+    const user = await validateToken(token);
+
+    return { user };
+}
+
+const server = new ApolloServer({
+    typeDefs: [baseTypeDefs, ...typeDefs],
+    resolvers: _.merge({}, baseResolver, userResolver, roleResolver, permissionResolver, businessUnitResolver),
+    context,
+    introspection: true,
+    playground: true,
+    debug: false,
+})
+
+server.listen({ port: process.env.PORT || 4000 }).then(({ url }) => {
+    console.log(`🚀 Server ready at ${url}`);
+});

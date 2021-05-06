@@ -1,0 +1,330 @@
+const models = require('../models')
+const bcrypt = require('bcryptjs')
+import { paginate, paginateResults, hasPermissions } from "../utils/common";
+const jsonwebtoken = require('jsonwebtoken')
+require('dotenv').config()
+import {
+    ApolloError, UserInputError, ForbiddenError, ValidationError
+} from "apollo-server";
+import _ from "lodash";
+import { ValidationError as SequelizeValidationError, Op } from "sequelize";
+
+
+// const me = async (_, args, { user }) => {
+//     console.log("models.User.findByPk(user.id)", models.User.findByPk(user.id));
+//     if (!user) throw new Error('You are not authenticated')
+
+//     return await models.User.findByPk(user.id)
+// }
+
+export const getUser = async (root, { id }) => {
+    try {
+        return models.User.findByPk(id, {
+            include: [
+                {
+                    model: models.BusinessUnit,
+                    as: 'businessUnit',
+                    required: false
+                },
+                {
+                    model: models.Role,
+                    as: 'roles',
+                    required: false
+                },
+            ]
+        })
+    } catch (error) {
+        throw new Error(error.message)
+    }
+}
+
+const getAllUsers = async (root, { page = 0, perPage = 10, sortField = "id", sortOrder = "DESC", filter }, { user }) => {
+
+    if (!user.isSuperAdmin && !user.isCustomerAdmin) {
+        throw new ForbiddenError("You are not allowed to view user list")
+    }
+
+    let filter_roles;
+    let filter_role_names;
+
+    const action = {
+        [Op.contains]: ["view"]
+    }
+
+    if (user.isSuperAdmin) {
+        // if (await hasPermissions(user.id, { resource: "Customer", action })) {
+        filter = { ...filter, isCustomerAdmin: true }
+        // } else {
+        //     throw new ForbiddenError("You do not have permission to view customer list")
+        // }
+    } else if (user.isCustomerAdmin) {
+        // if (await hasPermissions(user.id, { resource: "User", action })) {
+        filter = { ...filter, isCustomerAdmin: false, isSuperAdmin: false }
+        // } else {
+        //     throw new ForbiddenError("You do not have permission to view user list")
+        // }
+    } else {
+        throw new ForbiddenError("You do not have permission to view user list")
+    }
+
+    if (filter) {
+        filter_roles = filter.roles ? { id: filter.roles } : null;
+        filter_role_names = filter.role_names ? { name: filter.role_names } : null;
+        delete filter.roles;
+        delete filter.role_names;
+    }
+
+    try {
+        const users = await models.User.findAndCountAll(
+            paginate(
+                {
+                    where: filter, // conditions
+                    include: [
+                        {
+                            model: models.BusinessUnit,
+                            as: 'businessUnit',
+                            // required: true
+                        },
+                        {
+                            model: models.Role,
+                            as: 'roles',
+                            // required: false,
+                            where: filter_roles || filter_role_names
+                        },
+                    ]
+                },
+                { page, perPage },
+                {
+                    sortField: sortField,
+                    sortOrder: sortOrder,
+                },
+            )
+        );
+
+        return paginateResults(users.rows, users.count);
+    } catch (error) {
+        throw new Error(error.message)
+    }
+}
+
+const checkRole = (roles, role_name) => {
+    if (roles) {
+        return Boolean(roles.find(role => role.name.toLowerCase() === role_name.toLowerCase()))
+    }
+    return false;
+}
+
+const createUser = async (root, { surname, firstName, fullName, email, companyName, location, industry, isManagedService, customerAdminName, description, status = true, businessUnitId, roles }, { user }) => {
+    if (!user.isSuperAdmin && !user.isCustomerAdmin) {
+        throw new ForbiddenError("You are not allowed to create user")
+    }
+
+    const action = {
+        [Op.contains]: ["create"]
+    }
+
+    const userType = {
+        isCustomerAmin: user.isSuperAdmin ? true : false,
+        roles: user.isSuperAdmin ? null : roles,
+    }
+
+    // if (user.isSuperAdmin) {
+    //     if (!await hasPermissions(user.id, { resource: "Customer", action })) {
+    //         throw new ForbiddenError("You do not have permission to create customer")
+    //     }
+    // } else if (user.isCustomerAdmin) {
+    //     if (!await hasPermissions(user.id, { resource: "User", action })) {
+    //         throw new ForbiddenError("You do not have permission to create user")
+    //     }
+    // }
+
+    const hashedPassword = await bcrypt.hash("123", 10);
+
+    try {
+        const createdUser = await models.sequelize.transaction(async (t) => {
+
+            const user = await models.User.create({
+                surname,
+                firstName,
+                fullName,
+                email,
+                companyName,
+                location,
+                industry,
+                isManagedService,
+                customerAdminName,
+                description,
+                status,
+                password: hashedPassword,
+                isSuperAdmin: false,
+                isCustomerAdmin: userType.isCustomerAmin,
+                businessUnitId
+            }, { transaction: t });
+
+            if (userType.roles)
+                await user.setRoles(userType.roles, { transaction: t });
+
+            return user;
+        });
+
+        // If the execution reaches this line, the transaction has been committed successfully
+        // `result` is whatever was returned from the transaction callback (the `user`, in this case)
+        return await getUser(null, { id: createdUser.id })
+
+    } catch (error) {
+        // If the execution reaches this line, an error occurred.
+        // The transaction has already been rolled back automatically by Sequelize!
+
+        if (error instanceof SequelizeValidationError) {
+            // concat error messages
+            const error_messages = _.map(error.errors, error => `${error.path}: ${error.message}`).join(", ");
+            throw new UserInputError(error_messages)
+        }
+        throw new Error(error.message)
+    }
+}
+
+const updateUser = async (root, { id, surname, firstName, fullName, email, companyName, location, industry, isManagedService, customerAdminName, description, status = true, businessUnitId }) => {
+
+    // validate existence of record for the provided ID
+    const user = await models.User.findByPk(id);
+    if (!user) {
+        throw new UserInputError(`no record found for the id: ${id}`)
+    }
+
+    // update the record if no error found
+    try {
+        await models.sequelize.transaction((tx) => {
+            return models.User.update({
+                surname,
+                firstName,
+                fullName,
+                email,
+                companyName,
+                location,
+                industry,
+                isManagedService,
+                customerAdminName,
+                description,
+                businessUnitId
+            }, {
+                transaction: tx,
+                where: { id: id },
+                returning: true,
+                plain: true
+            });
+        })
+
+        // get the updated record
+        const user = await models.User.findByPk(id);
+
+        return user;
+    } catch (error) {
+        throw new Error(error.message)
+    }
+}
+
+const registerUser = async (root, { surname, firstName, fullName, email, password, description }) => {
+    try {
+        const user = await models.User.create({
+            surname,
+            firstName,
+            fullName,
+            email,
+            password: await bcrypt.hash(password, 10),
+            description,
+            businessUnitId: 1,
+            status: true
+        })
+        const token = jsonwebtoken.sign(
+            { id: user.id, email: user.email },
+            process.env.JWT_SECRET,
+            { expiresIn: '1y' }
+        )
+        return {
+            token, user: { id: user.id, surname: user.surname, email: user.email, businessUnitId: user.businessUnitId }, message: "Authentication successful"
+        }
+    } catch (error) {
+        throw new Error(error.message)
+    }
+}
+
+const login = async (_, { email, password }) => {
+    try {
+        const user = await models.User.findOne({
+            where: { email },
+            include: [
+                {
+                    model: models.BusinessUnit, as: "businessUnit"
+                },
+                {
+                    model: models.Role,
+                    as: 'roles',
+                    required: false,
+                },
+            ]
+        })
+        if (!user) {
+            throw new Error('No user with that email')
+        }
+        const isValid = await bcrypt.compare(password, user.password)
+        if (!isValid) {
+            throw new Error('Incorrect password')
+        }
+        // return jwt
+        const token = jsonwebtoken.sign(
+            { id: user.id, email: user.email },
+            process.env.JWT_SECRET,
+            { expiresIn: '1d' }
+        )
+        return {
+            token, user
+        }
+    } catch (error) {
+        throw new Error(error.message)
+    }
+}
+
+const assignRole = async (root, { userId, roleId }) => {
+    const toBeAssignedUser = await models.User.findByPk(userId);
+    if (!toBeAssignedUser) {
+        throw new UserInputError(`no record found for the userId: ${userId}`);
+    }
+
+    const assigningRole = await models.Role.findByPk(roleId);
+    if (!assigningRole) {
+        throw new UserInputError(`no record found for the roleId: ${roleId}`);
+    }
+
+    try {
+        await toBeAssignedUser.setRoles([roleId]);
+
+        const userWithRole = await models.User.findByPk(userId, {
+            include: {
+                model: models.Role,
+                as: 'roles',
+                required: true
+            }
+        });
+
+        return userWithRole;
+
+    } catch (error) {
+        throw new Error(error.message)
+    }
+}
+
+export default {
+    Query: {
+        me: getUser,
+        user: getUser,
+        allUsers: getAllUsers,
+    },
+    Mutation: {
+        createUser,
+        updateUser,
+        login,
+        assignRole
+    }
+
+}

@@ -1,0 +1,44 @@
+type Role {
+	id: Int!
+	name: String!
+	description: String
+	parentId: Int
+    permissions: [Permission]
+}
+
+type RolePage {
+    items: [Role]
+    totalCount: Int
+}
+
+input RoleFilter {
+    q: String
+    id: Int
+    name: String
+    description: String
+    parentId: Int
+    permissions: [Int]
+}
+
+extend type Query {
+    role(id: Int!): Role
+    allRoles(
+        page: Int
+        perPage: Int
+        sortField: String
+        sortOrder: String
+        filter: RoleFilter
+    ): RolePage
+}
+
+extend type Mutation {
+	createRole(name: String!, description: String, parentId: Int, permissions: [Int!]!): Role!
+    updateRole(
+        id: Int!
+        name: String!
+        description: String
+        parentId: Int
+        permissions: [Int!]!
+    ): Role!
+    deleteRole(id: Int): Void
+}
