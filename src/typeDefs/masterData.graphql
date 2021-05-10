@@ -1,0 +1,44 @@
+type MasterData {
+	id: Int!
+	name: String!
+	type: String!
+    masterDataValues: [MasterDataValue!]
+}
+
+type MasterDataPage {
+    items: [MasterData]
+    totalCount: Int
+}
+
+input MasterDataFilter {
+    q: String
+    id: Int
+    name: String
+    type: String
+}
+
+input MasterDataValueInput {
+    name: String!
+}
+
+extend type Query {
+    masterData(id: Int!): MasterData
+    allMasterData(
+        page: Int
+        perPage: Int
+        sortField: String
+        sortOrder: String
+        filter: MasterDataFilter
+    ): MasterDataPage
+}
+
+extend type Mutation {
+	createMasterData(name: String!, type: String!, masterDataValues: [MasterDataValueInput!]): MasterData!
+    updateMasterData(
+        id: Int!
+        name: String!
+        type: String!
+        masterDataValues: [MasterDataValueInput!]
+    ): MasterData!
+    deleteMasterData(id: Int): Void
+}

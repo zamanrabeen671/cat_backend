@@ -9,7 +9,9 @@ import {
     userResolver,
     roleResolver,
     permissionResolver,
-    businessUnitResolver
+    businessUnitResolver,
+    userLoginActivityResolver,
+    masterDataResolver,
 } from "./resolvers";
 import { AuthenticationError } from "apollo-server";
 
@@ -28,19 +30,20 @@ const context = async ({ req }) => {
     // console.log(req.body.query)
 
     const authorizationHeader = req.headers.authorization || '';
+    const impersonate_id = req.headers.impersonate_id;
     const token = authorizationHeader.split(' ')[1];
 
     if (!token) throw new AuthenticationError("Authentication token is required.")
     // throw new Error("Authentication token is required.");
 
-    const user = await validateToken(token);
+    const user = await validateToken(token, impersonate_id);
 
     return { user };
 }
 
 const server = new ApolloServer({
     typeDefs: [baseTypeDefs, ...typeDefs],
-    resolvers: _.merge({}, baseResolver, userResolver, roleResolver, permissionResolver, businessUnitResolver),
+    resolvers: _.merge({}, baseResolver, userResolver, roleResolver, permissionResolver, businessUnitResolver, userLoginActivityResolver, masterDataResolver),
     context,
     introspection: true,
     playground: true,

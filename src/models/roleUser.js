@@ -15,7 +15,7 @@ module.exports = (sequelize, DataTypes) => {
                 model: 'Role',
                 key: 'id',
             },
-            onDelete: 'cascade',
+            onDelete: 'RESTRICT',
         },
         userId: {
             type: DataTypes.INTEGER,
@@ -23,7 +23,7 @@ module.exports = (sequelize, DataTypes) => {
                 model: 'User',
                 key: 'id',
             },
-            onDelete: 'cascade',
+            onDelete: 'RESTRICT',
         },
     },
         {

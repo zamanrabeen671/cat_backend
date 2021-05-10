@@ -38,7 +38,7 @@ export const getUser = async (root, { id }) => {
     }
 }
 
-const getAllUsers = async (root, { page = 0, perPage = 10, sortField = "id", sortOrder = "DESC", filter }, { user }) => {
+const getAllUsers = async (root, { page = 1, perPage = 10, sortField = "id", sortOrder = "DESC", filter }, { user }) => {
 
     if (!user.isSuperAdmin && !user.isCustomerAdmin) {
         throw new ForbiddenError("You are not allowed to view user list")
@@ -264,13 +264,28 @@ const login = async (_, { email, password }) => {
                 },
             ]
         })
+
+        if (!user.status)
+            throw new UserInputError("This user is not active")
+
         if (!user) {
-            throw new Error('No user with that email')
+            throw new UserInputError('No user with that email')
         }
         const isValid = await bcrypt.compare(password, user.password)
         if (!isValid) {
-            throw new Error('Incorrect password')
+            throw new UserInputError('Incorrect password')
         }
+
+        const userLoginActivity = await models.UserLoginActivity.create({
+            userId: user.id
+        });
+
+        models.User.update({
+            lastLoggedInAt: userLoginActivity.createdAt
+        }, {
+            where: { id: user.id }
+        });
+
         // return jwt
         const token = jsonwebtoken.sign(
             { id: user.id, email: user.email },
@@ -281,6 +296,9 @@ const login = async (_, { email, password }) => {
             token, user
         }
     } catch (error) {
+        if (error.name === "UserInputError")
+            throw new UserInputError(error.message)
+        console.log(error)
         throw new Error(error.message)
     }
 }

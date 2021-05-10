@@ -18,7 +18,7 @@ const getRole = async (root, { id }) => {
     }
 }
 
-const getAllRoles = async (root, { page = 0, perPage = 10, sortField = "id", sortOrder = "DESC", filter }) => {
+const getAllRoles = async (root, { page = 1, perPage = 10, sortField = "id", sortOrder = "DESC", filter }) => {
 
     try {
         const roles = await models.Role.findAndCountAll(

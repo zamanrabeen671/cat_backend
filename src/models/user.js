@@ -4,34 +4,6 @@ const { Model } = require('sequelize');
 
 
 module.exports = (sequelize, DataTypes) => {
-    // class User extends Model {
-    //     /**
-    //      * Helper method for defining associations.
-    //      * This method is not a part of Sequelize lifecycle.
-    //      * The `models/index` file will call this method automatically.
-    //      */
-    //     static associate(models) {
-    //         // define association here
-    //         User.belongsTo(models.BusinessUnit, { as: 'businessUnit' }); // Will add businessUnitId to user
-    //         models.BusinessUnit.hasMany(models.BusinessUnit, { as: 'customerAdmin', foreignKey: 'customerAdminID', useJunctionTable: false }) //use the option foreignKey and useJunctionTable as false to create oneToMany relation
-    //     }
-    // };
-    // User.init({
-    //     surname: DataTypes.STRING,
-    //     firstName: DataTypes.STRING,
-    //     fullName: DataTypes.STRING,
-    //     email: DataTypes.STRING,
-    //     password: DataTypes.STRING,
-    //     description: DataTypes.TEXT,
-    //     status: DataTypes.BOOLEAN
-    // }, {
-    //     sequelize,
-    //     modelName: 'User',
-    // });
-    // return User;
-
-
-
     const User = sequelize.define('User', {
         surname: DataTypes.STRING,
         firstName: DataTypes.STRING,
@@ -59,6 +31,7 @@ module.exports = (sequelize, DataTypes) => {
         isSuperAdmin: DataTypes.BOOLEAN,
         isCustomerAdmin: DataTypes.BOOLEAN,
         industry: DataTypes.STRING,
+        lastLoggedInAt: DataTypes.DATE,
         businessUnitId: {
             allowNull: true,
             type: DataTypes.INTEGER
@@ -67,8 +40,8 @@ module.exports = (sequelize, DataTypes) => {
     }, {});
 
     User.associate = function (models) {
-        User.belongsTo(models.BusinessUnit, { as: 'businessUnit' }); // Will add businessUnitId to user
-        User.belongsTo(User, { as: 'customerAdmin', foreignKey: 'customerAdminId' }) //use the option foreignKey and useJunctionTable as false to create oneToMany relation
+        models.User.belongsTo(models.BusinessUnit, { as: 'businessUnit' }); // Will add businessUnitId to user
+        models.User.belongsTo(models.User, { as: 'customerAdmin', foreignKey: 'customerAdminId' }) //use the option foreignKey and useJunctionTable as false to create oneToMany relation
     }
 
     return User;

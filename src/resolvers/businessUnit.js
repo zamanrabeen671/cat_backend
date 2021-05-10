@@ -15,7 +15,7 @@ export default {
                 throw new Error(error.message)
             }
         },
-        async allBusinessUnits(root, { page = 0, perPage = 10, sortField = "id", sortOrder = "DESC", filter }) {
+        async allBusinessUnits(root, { page = 1, perPage = 10, sortField = "id", sortOrder = "DESC", filter }) {
             try {
                 // models.guard.init().allow('admin').to(['view', 'edit']).on('blog').commit();
                 // models.User.findByPk(1).assignRole('admin')

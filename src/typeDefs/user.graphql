@@ -15,6 +15,7 @@ type User {
 	status: Boolean
 	businessUnit: BusinessUnit
     roles: [Role]
+    lastLoggedInAt: Date
 }
 
 type AuthPayload {

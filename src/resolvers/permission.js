@@ -11,7 +11,7 @@ const getPermission = async (root, { id }) => {
     }
 }
 
-const getAllPermissions = async (root, { page = 0, perPage = 10, sortField = "id", sortOrder = "DESC", filter }) => {
+const getAllPermissions = async (root, { page = 1, perPage = 10, sortField = "id", sortOrder = "DESC", filter }) => {
 
     try {
         const permissions = await models.Permission.findAndCountAll(

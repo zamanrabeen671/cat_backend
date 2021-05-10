@@ -3,6 +3,8 @@ import userResolver from "./user";
 import roleResolver from "./role";
 import permissionResolver from "./permission";
 import businessUnitResolver from "./businessUnit";
+import userLoginActivityResolver from "./userLoginActivity";
+import masterDataResolver from "./masterData";
 
 
 export {
@@ -10,5 +12,7 @@ export {
     userResolver,
     roleResolver,
     permissionResolver,
-    businessUnitResolver
+    businessUnitResolver,
+    userLoginActivityResolver,
+    masterDataResolver,
 }

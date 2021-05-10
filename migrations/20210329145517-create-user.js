@@ -53,12 +53,13 @@ module.exports = {
                 type: Sequelize.TEXT
             },
             status: {
-                type: Sequelize.BOOLEAN
+                type: Sequelize.BOOLEAN,
+                allowNull: false,
             },
             businessUnitId: {
                 allowNull: true,
                 type: Sequelize.INTEGER,
-                onDelete: 'CASCADE',
+                onDelete: 'RESTRICT',
                 references: {
                     model: 'BusinessUnits',
                     key: "id"

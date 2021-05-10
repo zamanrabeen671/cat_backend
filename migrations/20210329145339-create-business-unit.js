@@ -34,7 +34,7 @@ module.exports = {
             parentBusinessUnitId: {
                 allowNull: true,
                 type: Sequelize.INTEGER,
-                onDelete: 'CASCADE',
+                onDelete: 'RESTRICT',
                 references: {
                     model: 'BusinessUnits',
                     key: "id"

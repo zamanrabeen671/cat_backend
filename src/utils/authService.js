@@ -1,6 +1,6 @@
 const jwt = require('jsonwebtoken');
 const models = require('../models');
-import { AuthenticationError } from "apollo-server";
+import { AuthenticationError, UserInputError } from "apollo-server";
 
 
 module.exports = {
@@ -19,7 +19,8 @@ module.exports = {
 
         return jwt.sign(user, process.env.JWT_SECRET);
     },
-    validateToken: async token => {
+    validateToken: async (token, impersonateId) => {
+        let impersonateUser;
         try {
             const { id, roles } = jwt.verify(token, process.env.JWT_SECRET);
             const user = await models.User.findByPk(id, {
@@ -35,9 +36,40 @@ module.exports = {
                         required: false
                     },
                 ]
-            })
-            return user;
-        } catch (e) {
+            });
+
+            if (!user.status)
+                throw new AuthenticationError("This user is not active")
+
+            if (user && user.isSuperAdmin && impersonateId) {
+                if (isNaN(impersonateId)) {
+                    throw new UserInputError('Invalid impersonate user');
+                }
+                impersonateUser = await models.User.findByPk(impersonateId, {
+                    include: [
+                        {
+                            model: models.BusinessUnit,
+                            as: 'businessUnit',
+                            required: false
+                        },
+                        {
+                            model: models.Role,
+                            as: 'roles',
+                            required: false
+                        },
+                    ]
+                });
+                if (!impersonateUser)
+                    throw new UserInputError('impersonate user not found');
+            }
+
+            return impersonateUser || user;
+        } catch (error) {
+            console.log(error)
+            if (error.name === "UserInputError")
+                throw new UserInputError(error.message)
+            else if (error.name === "AuthenticationError")
+                throw new AuthenticationError(error.message)
             throw new AuthenticationError('Authentication token is invalid.');
         }
     }

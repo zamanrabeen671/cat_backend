@@ -8,7 +8,7 @@ module.exports = {
             {
                 type: Sequelize.INTEGER,
                 allowNull: true,
-                onDelete: 'CASCADE',
+                onDelete: 'RESTRICT',
                 references: {
                     model: 'Users',
                     key: "id"
