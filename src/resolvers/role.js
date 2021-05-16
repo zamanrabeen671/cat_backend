@@ -25,11 +25,12 @@ const getAllRoles = async (root, { page = 1, perPage = 10, sortField = "id", sor
             paginate(
                 {
                     where: filter,
+                    distinct: true,
                     include: {
                         model: models.Permission,
                         as: 'permissions',
                         required: false,
-                    }
+                    },
                 },
                 { page, perPage },
                 {
