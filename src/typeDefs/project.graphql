@@ -1,0 +1,106 @@
+type Project {
+  id: Int!
+  name: String!
+  projectSponsor: String!
+  businessOwner: String!
+  projectDriver: String!
+  startDate: Date!
+  endDate: Date!
+  status: Boolean!
+  businessUnitId: Int!
+  businessUnit: BusinessUnit!
+  changeLeaderId: Int!
+  changeLeader: User!
+  projectPhases: [ProjectPhase!]
+  projectForecasts: [ProjectForecast!]
+}
+
+type ProjectMinimal {
+  id: Int!
+  name: String!
+  projectSponsor: String!
+  businessOwner: String!
+  projectDriver: String!
+  startDate: Date!
+  endDate: Date!
+  status: Boolean!
+  businessUnitId: Int!
+  changeLeaderId: Int!
+  changeLeader: User!
+}
+
+type ProjectPage {
+  items: [ProjectMinimal]
+  totalCount: Int
+}
+
+input ProjectFilter {
+  q: String
+  id: Int
+  name: String
+  projectSponsor: String
+  businessOwner: String
+  projectDriver: String
+  startDate: Date
+  endDate: Date
+  status: Boolean
+  businessUnitId: Int
+  changeLeaderId: Int
+  projectPhases: [Int!]
+  projectForecasts: [Int!]
+}
+
+input ProjectPhaseInput {
+  name: String!
+  startDate: Date!
+  endDate: Date!
+}
+
+input ProjectForecastInput {
+  startDate: Date!
+  endDate: Date!
+  risk: Risk!
+  week: Int!
+}
+
+extend type Query {
+  project(id: Int!): Project
+  allProjects(
+    page: Int
+    perPage: Int
+    sortField: String
+    sortOrder: String
+    filter: ProjectFilter
+  ): ProjectPage
+}
+
+extend type Mutation {
+  createProject(
+    name: String!
+    projectSponsor: String!
+    businessOwner: String!
+    projectDriver: String!
+    startDate: Date!
+    endDate: Date!
+    businessUnitId: Int!
+    changeLeaderId: Int!
+    projectPhases: [ProjectPhaseInput!]
+    projectForecasts: [ProjectForecastInput!]
+  ): Project!
+
+  updateProject(
+    id: Int!
+    name: String!
+    projectSponsor: String!
+    businessOwner: String!
+    projectDriver: String!
+    startDate: Date!
+    endDate: Date!
+    status: Boolean!
+    businessUnitId: Int!
+    changeLeaderId: Int!
+    projectPhases: [ProjectPhaseInput!]
+    projectForecasts: [ProjectForecastInput!]
+  ): Project!
+  deleteProject(id: Int): Void
+}

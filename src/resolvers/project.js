@@ -1,0 +1,241 @@
+require('dotenv').config()
+const models = require('../models')
+import { paginate, paginateResults, startEndDatesOfWeeks, createWhereFilter } from "../utils/common";
+import _ from 'lodash';
+import moment from 'moment';
+
+const getProject = async (root, { id }) => {
+    try {
+        const project = await models.Project.findByPk(id, {
+            include: [
+                {
+                    model: models.BusinessUnit,
+                    as: 'businessUnit',
+                    required: false,
+                },
+                {
+                    model: models.User,
+                    as: 'changeLeader',
+                    required: false,
+                },
+                {
+                    model: models.ProjectPhase,
+                    as: 'projectPhases',
+                    required: false,
+                },
+                {
+                    model: models.ProjectForecast,
+                    as: 'projectForecasts',
+                    required: false,
+                }
+            ]
+        });
+
+        return project;
+    } catch (error) {
+        console.log(error);
+        throw new Error(error.message)
+    }
+}
+
+const getAllProjects = async (root, { page = 1, perPage = 10, sortField = "id", sortOrder = "DESC", filter }) => {
+    const default_search_fields = ["name"];
+    const where_filter = createWhereFilter(filter, default_search_fields);
+    
+    try {
+        const projects = await models.Project.findAndCountAll(
+            paginate(
+                {
+                    where: where_filter,
+                    include: {
+                        model: models.User,
+                        as: 'changeLeader',
+                        required: false,
+                    },
+                },
+                { page, perPage },
+                {
+                    sortField: sortField,
+                    sortOrder: sortOrder,
+                },
+            )
+        );
+
+        return paginateResults(projects.rows, projects.count);
+    } catch (error) {
+        console.log(error);
+        throw new Error(error.message)
+    }
+}
+
+
+const createProject = async (root, { name, businessUnitId, projectSponsor, businessOwner, projectDriver, startDate, endDate, changeLeaderId, status = true, projectPhases, projectForecasts }) => {
+    try {
+        const createdProject = await models.sequelize.transaction(async (t) => {
+
+            const project = await models.Project.create({
+                name,
+                businessUnitId,
+                projectSponsor,
+                businessOwner,
+                projectDriver,
+                startDate,
+                endDate,
+                status,
+                changeLeaderId,
+            }, { transaction: t });
+
+            const projectPhasesWithRelation = projectPhases ? projectPhases.map(projectPhase => ({
+                projectId: project.id,
+                name: projectPhase.name,
+                startDate: projectPhase.startDate,
+                endDate: projectPhase.endDate
+            })) : null;
+
+            if (projectPhasesWithRelation)
+                await models.ProjectPhase.bulkCreate(projectPhasesWithRelation, { transaction: t });
+
+            const weeks = startEndDatesOfWeeks(moment(startDate), moment(endDate));
+
+            if (projectForecasts) {
+                let projectForecastsWithRelation = [];
+                for (let i = 0; i < weeks.length; i++) {
+                    if (!projectForecasts[i].risk) {
+                        throw new UserInputError(`project forecast details not found for the week: ${i + 1}`)
+                    }
+
+                    projectForecastsWithRelation[i] = {
+                        projectId: project.id,
+                        week: i + 1,
+                        startDate: weeks[i].startDate,
+                        endDate: weeks[i].endDate,
+                        risk: projectForecasts[i].risk,
+                    }
+                }
+
+                if (projectForecastsWithRelation)
+                    await models.ProjectForecast.bulkCreate(projectForecastsWithRelation, { transaction: t });
+            }
+
+            return project;
+        });
+
+        // If the execution reaches this line, the transaction has been committed successfully
+        // `result` is whatever was returned from the transaction callback (the `project`, in this case)
+        return await getProject(null, { id: createdProject.id });
+
+
+    } catch (error) {
+        // If the execution reaches this line, an error occurred.
+        // The transaction has already been rolled back automatically by Sequelize!
+
+        if (error.name === "UserInputError")
+            throw new UserInputError(error.message)
+
+        console.log(error);
+        throw new Error(error.message)
+    }
+}
+
+const updateProject = async (root, { id, name, businessUnitId, projectSponsor, businessOwner, projectDriver, startDate, endDate, status = true, changeLeaderId, projectPhases, projectForecasts }) => {
+
+    // validate existence of record for the provided ID
+    const project = await models.Project.findByPk(id);
+    if (!project) {
+        throw new UserInputError(`no record found for the id: ${id}`)
+    }
+
+    // update the record if no error found
+    try {
+        const updatedProject = await models.sequelize.transaction(async (t) => {
+
+            await models.Project.update(
+                {
+                    name,
+                    businessUnitId,
+                    projectSponsor,
+                    businessOwner,
+                    projectDriver,
+                    startDate,
+                    endDate,
+                    status,
+                    changeLeaderId,
+                },
+                {
+                    transaction: t,
+                    where: { id: id },
+                    returning: true,
+                    plain: true
+                }
+            );
+            const project = await getProject(null, { id: id });
+
+            const projectPhaseIds = _.map(project.projectPhases, 'id');
+            const projectForecastIds = _.map(project.projectForecasts, 'id');
+
+            // remove all the associated values
+            if (projectPhaseIds)
+                models.ProjectPhase.destroy({ transaction: t, where: { id: projectPhaseIds }, });
+
+            if (projectForecastIds)
+                models.ProjectForecast.destroy({ transaction: t, where: { id: projectForecastIds }, });
+
+            const projectPhasesWithRelation = projectPhases ? projectPhases.map(projectPhase => ({
+                projectId: project.id,
+                name: projectPhase.name,
+                startDate: projectPhase.startDate,
+                endDate: projectPhase.endDate
+            })) : null;
+
+            const projectForecastsWithRelation = projectForecasts ? projectForecasts.map(projectForecast => ({
+                projectId: project.id,
+                name: projectForecast.name,
+                week: projectForecast.week,
+                startDate: projectForecast.startDate,
+                endDate: projectForecast.endDate,
+                risk: projectForecast.risk,
+            })) : null;
+
+            if (projectPhasesWithRelation)
+                await models.ProjectPhase.bulkCreate(projectPhasesWithRelation, { transaction: t });
+
+            if (projectForecastsWithRelation)
+                await models.ProjectForecast.bulkCreate(projectForecastsWithRelation, { transaction: t });
+
+            return project;
+        });
+
+        return await getProject(null, { id: id });
+
+    } catch (error) {
+        console.log(error);
+        throw new Error(error.message)
+    }
+}
+
+const deleteProject = async (root, { id }) => {
+    const project = await models.Project.findByPk(id);
+    if (!project) {
+        throw new UserInputError(`no record found for the id: ${id}`)
+    }
+    try {
+        const project = await models.Project.destroy({ where: { id } })
+
+        return project;
+    } catch (error) {
+        console.log(error);
+        throw new Error(error.message)
+    }
+}
+
+export default {
+    Query: {
+        project: getProject,
+        allProjects: getAllProjects,
+    },
+    Mutation: {
+        createProject: createProject,
+        updateProject: updateProject,
+        deleteProject: deleteProject
+    }
+}

@@ -5,6 +5,7 @@ import permissionResolver from "./permission";
 import businessUnitResolver from "./businessUnit";
 import userLoginActivityResolver from "./userLoginActivity";
 import masterDataResolver from "./masterData";
+import projectResolver from "./project";
 
 
 export {
@@ -15,4 +16,5 @@ export {
     businessUnitResolver,
     userLoginActivityResolver,
     masterDataResolver,
+    projectResolver,
 }

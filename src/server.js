@@ -12,6 +12,7 @@ import {
     businessUnitResolver,
     userLoginActivityResolver,
     masterDataResolver,
+    projectResolver,
 } from "./resolvers";
 import { AuthenticationError } from "apollo-server";
 
@@ -22,6 +23,11 @@ const baseTypeDefs = gql`
     scalar Date
     scalar Void
     type Query
+    enum Risk {
+        H
+        M
+        L
+    }
 `
 
 const context = async ({ req }) => {
@@ -43,13 +49,13 @@ const context = async ({ req }) => {
 
 const server = new ApolloServer({
     typeDefs: [baseTypeDefs, ...typeDefs],
-    resolvers: _.merge({}, baseResolver, userResolver, roleResolver, permissionResolver, businessUnitResolver, userLoginActivityResolver, masterDataResolver),
+    resolvers: _.merge({}, baseResolver, userResolver, roleResolver, permissionResolver, businessUnitResolver, userLoginActivityResolver, masterDataResolver, projectResolver),
     context,
     introspection: true,
     playground: true,
     debug: false,
 })
 
-server.listen({ port: process.env.PORT || 4000 }).then(({ url }) => {
+server.listen({ port: process.env.PORT || 4000, host: '0.0.0.0' }).then(({ url }) => {
     console.log(`🚀 Server ready at ${url}`);
 });

@@ -61,6 +61,9 @@ module.exports = {
                 });
                 if (!impersonateUser)
                     throw new UserInputError('impersonate user not found');
+
+                if (!impersonateUser.status)
+                    throw new AuthenticationError("The impersonate user is not active")
             }
 
             return impersonateUser || user;

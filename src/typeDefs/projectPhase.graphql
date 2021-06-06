@@ -1,0 +1,6 @@
+type ProjectPhase {
+	id: Int!
+    name: String!
+    startDate: Date!
+    endDate: Date!
+}

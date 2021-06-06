@@ -16,6 +16,7 @@ type User {
 	businessUnit: BusinessUnit
     roles: [Role]
     lastLoggedInAt: Date
+    permissions: [Permission]
 }
 
 type AuthPayload {
@@ -76,7 +77,7 @@ extend type Mutation {
         isManagedService: Boolean
         customerAdminName: String
         description: String
-        status: Boolean
+        status: Boolean!
         businessUnitId: Int
         roles: [Int!]
     ): User!

@@ -1,6 +1,6 @@
 const models = require('../models')
 const bcrypt = require('bcryptjs')
-import { paginate, paginateResults, hasPermissions } from "../utils/common";
+import { paginate, paginateResults, hasPermissions, createWhereFilter, userPermissions } from "../utils/common";
 const jsonwebtoken = require('jsonwebtoken')
 require('dotenv').config()
 import {
@@ -19,7 +19,7 @@ import { ValidationError as SequelizeValidationError, Op } from "sequelize";
 
 export const getUser = async (root, { id }) => {
     try {
-        return models.User.findByPk(id, {
+        const user = models.User.findByPk(id, {
             include: [
                 {
                     model: models.BusinessUnit,
@@ -32,7 +32,9 @@ export const getUser = async (root, { id }) => {
                     required: false
                 },
             ]
-        })
+        });
+
+        return user;
     } catch (error) {
         throw new Error(error.message)
     }
@@ -74,11 +76,14 @@ const getAllUsers = async (root, { page = 1, perPage = 10, sortField = "id", sor
         delete filter.role_names;
     }
 
+    const default_search_fields = ["fullName", "companyName", "email"];
+    const where_filter = createWhereFilter(filter, default_search_fields);
+
     try {
         const users = await models.User.findAndCountAll(
             paginate(
                 {
-                    where: filter, // conditions
+                    where: where_filter, // conditions
                     include: [
                         {
                             model: models.BusinessUnit,
@@ -206,7 +211,8 @@ const updateUser = async (root, { id, surname, firstName, fullName, email, compa
                 isManagedService,
                 customerAdminName,
                 description,
-                businessUnitId
+                businessUnitId,
+                status
             }, {
                 transaction: tx,
                 where: { id: id },
@@ -271,10 +277,13 @@ const login = async (_, { email, password }) => {
         if (!user) {
             throw new UserInputError('No user with that email')
         }
+
         const isValid = await bcrypt.compare(password, user.password)
         if (!isValid) {
             throw new UserInputError('Incorrect password')
         }
+
+        user.permissions = userPermissions(user.id);
 
         const userLoginActivity = await models.UserLoginActivity.create({
             userId: user.id

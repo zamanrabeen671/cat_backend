@@ -1,6 +1,6 @@
 require('dotenv').config()
 const models = require('../models')
-import { paginate, paginateResults } from "../utils/common";
+import { paginate, paginateResults, createWhereFilter } from "../utils/common";
 import _ from 'lodash'
 
 const getMasterData = async (root, { id }) => {
@@ -20,12 +20,14 @@ const getMasterData = async (root, { id }) => {
 }
 
 const getAllMasterData = async (root, { page = 1, perPage = 10, sortField = "id", sortOrder = "DESC", filter }) => {
+    const default_search_fields = ["name"];
+    const where_filter = createWhereFilter(filter, default_search_fields);
 
     try {
         const masterData = await models.MasterData.findAndCountAll(
             paginate(
                 {
-                    where: filter,
+                    where: where_filter,
                 },
                 { page, perPage },
                 {

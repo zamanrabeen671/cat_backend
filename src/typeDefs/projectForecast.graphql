@@ -1,0 +1,7 @@
+type ProjectForecast {
+	id: Int!
+    startDate: Date!
+    endDate: Date!
+    risk: Risk!
+    week: Int!
+}

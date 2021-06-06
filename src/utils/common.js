@@ -24,7 +24,6 @@ export const paginateResults = (items, totalCount) => {
 };
 
 export const hasPermissions = async (user_id, args = {}) => {
-    let guard = this;
     let wheres = [];
     let cond = { where: {} };
 
@@ -67,3 +66,101 @@ export const hasPermissions = async (user_id, args = {}) => {
 
     return perms;
 };
+
+export const userPermissions = async (user_id) => {
+    let perms = await models.Permission.findAll({
+        include:
+        {
+            model: models.Role,
+            as: 'roles',
+            required: true,
+            include: {
+                model: models.User,
+                as: 'users',
+                required: true,
+                where: { id: user_id }
+            },
+        }
+    });
+
+    return perms;
+};
+
+export const startEndDatesOfWeeks = (startDate, endDate) => {
+    let weeks = [];
+    let tempStartDate = startDate.clone();
+
+    let startDateOfWeek = tempStartDate.startOf('isoWeek').clone();
+    let endDateOfWeek = tempStartDate.endOf('isoWeek').clone();
+
+    if (startDate > startDateOfWeek) {
+        startDateOfWeek = startDate;
+    }
+
+    weeks.push({
+        startDate: startDateOfWeek.format("YYYY-MM-DD"),
+        endDate: endDateOfWeek.format("YYYY-MM-DD"),
+    });
+
+    while (endDate.isAfter(endDateOfWeek)) {
+        startDateOfWeek = tempStartDate.add(1, 'weeks').startOf('isoWeek').clone();
+        endDateOfWeek = tempStartDate.endOf('isoWeek').clone();
+
+        if (endDate < endDateOfWeek) {
+            endDateOfWeek = endDate;
+        }
+
+        weeks.push({
+            startDate: startDateOfWeek.format("YYYY-MM-DD"),
+            endDate: endDateOfWeek.format("YYYY-MM-DD"),
+        });
+    }
+
+    return weeks;
+}
+
+/**
+ * 
+ * @param {*} filter 
+ * @returns 
+ */
+export const createSearchableWhereFilter = (filter, default_search_fields) => {
+    let where_filter = {};
+    // create query with filter
+
+    if (filter && "q" in filter) {
+        const fields = "search_fields" in filter ? filter.search_fields : default_search_fields;
+        if (fields) {
+            where_filter[Op.or] = fields.map((field) => {
+                let obj = {};
+                obj[field] = { [Op.like]: `%${filter.q}%` };
+                return obj;
+            });
+        }
+    }
+
+
+    // return the where filter object
+    return where_filter;
+};
+
+/**
+ * 
+ * @param {*} filter 
+ * @param {*} default_search_fields 
+ * @returns 
+ */
+export const createWhereFilter = (filter, default_search_fields) => {
+    let formatted_filter = {};
+    if (filter) {
+        const searchable_filter = createSearchableWhereFilter(filter, default_search_fields);
+        delete filter.q;
+        delete filter.search_fields;
+        formatted_filter = {
+            ...filter,
+            ...searchable_filter
+        }
+    }
+
+    return formatted_filter;
+}

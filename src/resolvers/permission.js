@@ -1,5 +1,5 @@
 const models = require('../models')
-import { paginate, paginateResults } from "../utils/common";
+import { paginate, paginateResults, createWhereFilter } from "../utils/common";
 require('dotenv').config()
 
 
@@ -12,12 +12,14 @@ const getPermission = async (root, { id }) => {
 }
 
 const getAllPermissions = async (root, { page = 1, perPage = 10, sortField = "id", sortOrder = "DESC", filter }) => {
+    const default_search_fields = ["name"];
+    const where_filter = createWhereFilter(filter, default_search_fields);
 
     try {
         const permissions = await models.Permission.findAndCountAll(
             paginate(
                 {
-                    where: filter
+                    where: where_filter
                 },
                 { page, perPage },
                 {
@@ -53,7 +55,7 @@ const createPermission = async (root, { name, description, resource, action }) =
 
 const updatePermission = async (root, { id, name, description, resource, action }) => {
     const allow = true;
-    
+
     // validate existence of record for the provided ID
     const permission = await models.Permission.findByPk(id);
     if (!permission) {

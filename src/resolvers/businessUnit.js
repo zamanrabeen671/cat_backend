@@ -1,5 +1,5 @@
 const models = require('../models');
-import { paginate, paginateResults } from "../utils/common";
+import { paginate, paginateResults, createWhereFilter } from "../utils/common";
 import {
     ApolloError, UserInputError
 } from "apollo-server";
@@ -16,12 +16,15 @@ export default {
             }
         },
         async allBusinessUnits(root, { page = 1, perPage = 10, sortField = "id", sortOrder = "DESC", filter }) {
+            const default_search_fields = ["name"];
+            const where_filter = createWhereFilter(filter, default_search_fields);
+
             try {
                 // models.guard.init().allow('admin').to(['view', 'edit']).on('blog').commit();
                 // models.User.findByPk(1).assignRole('admin')
                 const businessUnits = await models.BusinessUnit.findAndCountAll(
                     paginate({
-                        where: filter, // conditions
+                        where: where_filter, // conditions
                         include: {
                             model: models.BusinessUnit,
                             as: 'parentBusinessUnit',

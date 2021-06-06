@@ -1,6 +1,6 @@
 require('dotenv').config()
 const models = require('../models')
-import { paginate, paginateResults } from "../utils/common";
+import { paginate, paginateResults, createWhereFilter } from "../utils/common";
 
 const getRole = async (root, { id }) => {
     try {
@@ -19,12 +19,14 @@ const getRole = async (root, { id }) => {
 }
 
 const getAllRoles = async (root, { page = 1, perPage = 10, sortField = "id", sortOrder = "DESC", filter }) => {
+    const default_search_fields = ["name"];
+    const where_filter = createWhereFilter(filter, default_search_fields);
 
     try {
         const roles = await models.Role.findAndCountAll(
             paginate(
                 {
-                    where: filter,
+                    where: where_filter,
                     distinct: true,
                     include: {
                         model: models.Permission,
