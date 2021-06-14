@@ -156,11 +156,15 @@ export const createWhereFilter = (filter, default_search_fields) => {
     let formatted_filter = {};
     if (filter) {
         const searchable_filter = createSearchableWhereFilter(filter, default_search_fields);
+        const excludeIds = filter && filter.excludeIds ? {"id": { [Op.not]:  filter.excludeIds}} : null;
+
+        delete filter.excludeIds;
         delete filter.q;
         delete filter.search_fields;
         formatted_filter = {
             ...filter,
-            ...searchable_filter
+            ...searchable_filter,
+            ...excludeIds,
         }
     }
 
