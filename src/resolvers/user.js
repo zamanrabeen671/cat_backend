@@ -189,7 +189,7 @@ const createUser = async (root, { surname, firstName, fullName, email, companyNa
     }
 }
 
-const updateUser = async (root, { id, surname, firstName, fullName, email, companyName, location, industry, isManagedService, customerAdminName, description, status = true, businessUnitId }) => {
+const updateUser = async (root, { id, surname, firstName, fullName, email, companyName, location, industry, isManagedService, customerAdminName, description, status = true, businessUnitId, roles }) => {
 
     // validate existence of record for the provided ID
     const user = await models.User.findByPk(id);
@@ -199,8 +199,8 @@ const updateUser = async (root, { id, surname, firstName, fullName, email, compa
 
     // update the record if no error found
     try {
-        await models.sequelize.transaction((tx) => {
-            return models.User.update({
+        await models.sequelize.transaction(async (tx) => {
+            await models.User.update({
                 surname,
                 firstName,
                 fullName,
@@ -219,12 +219,16 @@ const updateUser = async (root, { id, surname, firstName, fullName, email, compa
                 returning: true,
                 plain: true
             });
+
+            if (roles) await user.setRoles(roles);
+
+            return user;
         })
 
         // get the updated record
-        const user = await models.User.findByPk(id);
+        const updatedUser = await models.User.findByPk(id);
 
-        return user;
+        return updatedUser;
     } catch (error) {
         throw new Error(error.message)
     }
@@ -271,17 +275,12 @@ const login = async (_, { email, password }) => {
             ]
         })
 
-        if (!user.status)
-            throw new UserInputError("This user is not active")
+        if (!user) throw new UserInputError("No user with that email");
 
-        if (!user) {
-            throw new UserInputError('No user with that email')
-        }
+        const isValid = await bcrypt.compare(password, user.password);
+        if (!isValid) throw new UserInputError("Incorrect password");
 
-        const isValid = await bcrypt.compare(password, user.password)
-        if (!isValid) {
-            throw new UserInputError('Incorrect password')
-        }
+        if (!user.status) throw new UserInputError("This user is not active");
 
         user.permissions = userPermissions(user.id);
 

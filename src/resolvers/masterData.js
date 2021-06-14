@@ -105,7 +105,7 @@ const updateMasterData = async (root, { id, name, type, masterDataValues }) => {
 
             // remove all the associated values
             if (masterDataValueIds)
-                models.MasterDataValue.destroy({ transaction: t, where: { id: masterDataValueIds }, })
+                await models.MasterDataValue.destroy({ transaction: t, where: { id: masterDataValueIds }, })
 
             const masterDataValuesWithRelation = masterDataValues ? masterDataValues.map(masterDataValue => ({ masterDataId: id, name: masterDataValue.name })) : null;
 

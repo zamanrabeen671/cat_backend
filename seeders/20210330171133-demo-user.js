@@ -1,6 +1,6 @@
-'use strict';
+"use strict";
 
-const bcrypt = require('bcryptjs')
+const bcrypt = require("bcryptjs");
 
 module.exports = {
     up: async (queryInterface, Sequelize) => {
@@ -12,16 +12,24 @@ module.exports = {
          *   name: 'John Doe',
          *   isBetaMember: false
          * }], {});
-        */
+         */
 
-        return queryInterface.bulkInsert('Users', [{
-            surname: 'demo',
-            firstName: 'user',
-            email: 'demo@user.com',
-            password: bcrypt.hash(password, 10),
-            createdAt: new Date(),
-            updatedAt: new Date()
-        }]);
+        const password = "123";
+
+        return queryInterface.bulkInsert("Users", [
+            {
+                surname: "admin",
+                firstName: "super",
+                email: "superadmin@gordian.com",
+                password: await bcrypt.hash(password, 10),
+                isSuperAdmin: true,
+                customerAdminName: false,
+                description: "This is the demo super admin user",
+                createdAt: new Date(),
+                updatedAt: new Date(),
+                status: true,
+            },
+        ]);
     },
 
     down: async (queryInterface, Sequelize) => {
@@ -31,6 +39,6 @@ module.exports = {
          * Example:
          * await queryInterface.bulkDelete('People', null, {});
          */
-        return queryInterface.bulkDelete('Users', null, {});
-    }
+        return queryInterface.bulkDelete("Users", null, {});
+    },
 };
