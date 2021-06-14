@@ -63,7 +63,10 @@ module.exports = {
                     throw new UserInputError('impersonate user not found');
 
                 if (!impersonateUser.status)
-                    throw new AuthenticationError("The impersonate user is not active")
+                    throw new AuthenticationError("The impersonate user is not active");
+
+                if (!impersonateUser.isManagedService)
+                    throw new AuthenticationError("only managed service users can be impersonated");
             }
 
             return impersonateUser || user;

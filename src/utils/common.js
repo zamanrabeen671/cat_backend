@@ -133,7 +133,9 @@ export const createSearchableWhereFilter = (filter, default_search_fields) => {
         if (fields) {
             where_filter[Op.or] = fields.map((field) => {
                 let obj = {};
-                obj[field] = { [Op.like]: `%${filter.q}%` };
+                
+                // iLike is the postgres Op  
+                obj[field] = { [Op.iLike]: `%${filter.q}%` };
                 return obj;
             });
         }
