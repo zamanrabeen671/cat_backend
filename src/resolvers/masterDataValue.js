@@ -37,13 +37,14 @@ const getAllMasterDataValues = async (root, { page = 1, perPage = 10, sortField 
 }
 
 
-const createMasterDataValue = async (root, { masterDataId, name, type }) => {
+const createMasterDataValue = async (root, { masterDataId, name, description }) => {
     try {
         const createdMasterDataValue = await models.sequelize.transaction(async (t) => {
 
             const masterDataValue = await models.MasterDataValue.create({
                 masterDataId,
                 name,
+                description,
             }, { transaction: t });
 
             return masterDataValue;
@@ -62,7 +63,7 @@ const createMasterDataValue = async (root, { masterDataId, name, type }) => {
     }
 }
 
-const updateMasterDataValue = async (root, { id, masterDataId, name }) => {
+const updateMasterDataValue = async (root, { id, masterDataId, name, description }) => {
 
     // validate existence of record for the provided ID
     const masterDataValue = await models.MasterDataValue.findByPk(id);
@@ -78,6 +79,7 @@ const updateMasterDataValue = async (root, { id, masterDataId, name }) => {
                 {
                     masterDataId,
                     name,
+                    description,
                 },
                 {
                     transaction: t,

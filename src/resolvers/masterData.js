@@ -44,16 +44,19 @@ const getAllMasterData = async (root, { page = 1, perPage = 10, sortField = "id"
 }
 
 
-const createMasterData = async (root, { name, type, masterDataValues }) => {
+const createMasterData = async (root, { name, type, category, nameDescription, categoryDescription, masterDataValues }) => {
     try {
         const createdMasterData = await models.sequelize.transaction(async (t) => {
 
             const masterData = await models.MasterData.create({
                 name,
                 type,
+                category,
+                nameDescription,
+                categoryDescription,
             }, { transaction: t });
 
-            const masterDataValuesWithRelation = masterDataValues ? masterDataValues.map(masterDataValue => ({ masterDataId: masterData.id, name: masterDataValue.name })) : null;
+            const masterDataValuesWithRelation = masterDataValues ? masterDataValues.map(masterDataValue => ({ masterDataId: masterData.id, name: masterDataValue.name, description: masterDataValue.description })) : null;
 
             if (masterDataValuesWithRelation)
                 await models.MasterDataValue.bulkCreate(masterDataValuesWithRelation, { transaction: t });
@@ -75,7 +78,7 @@ const createMasterData = async (root, { name, type, masterDataValues }) => {
     }
 }
 
-const updateMasterData = async (root, { id, name, type, masterDataValues }) => {
+const updateMasterData = async (root, { id, name, type, category, nameDescription, categoryDescription, masterDataValues }) => {
 
     // validate existence of record for the provided ID
     const masterData = await models.MasterData.findByPk(id);
@@ -91,6 +94,9 @@ const updateMasterData = async (root, { id, name, type, masterDataValues }) => {
                 {
                     name,
                     type,
+                    category,
+                    nameDescription,
+                    categoryDescription,
                 },
                 {
                     transaction: t,
@@ -107,7 +113,7 @@ const updateMasterData = async (root, { id, name, type, masterDataValues }) => {
             if (masterDataValueIds)
                 await models.MasterDataValue.destroy({ transaction: t, where: { id: masterDataValueIds }, })
 
-            const masterDataValuesWithRelation = masterDataValues ? masterDataValues.map(masterDataValue => ({ masterDataId: id, name: masterDataValue.name })) : null;
+            const masterDataValuesWithRelation = masterDataValues ? masterDataValues.map(masterDataValue => ({ masterDataId: id, name: masterDataValue.name, description: masterDataValue.description })) : null;
 
             if (masterDataValuesWithRelation)
                 await models.MasterDataValue.bulkCreate(masterDataValuesWithRelation, { transaction: t });

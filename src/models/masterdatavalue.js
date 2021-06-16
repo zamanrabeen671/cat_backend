@@ -4,6 +4,7 @@ module.exports = (sequelize, DataTypes) => {
 
     const MasterDataValue = sequelize.define('MasterDataValue', {
         name: DataTypes.STRING,
+        description: DataTypes.STRING,
     });
 
     MasterDataValue.associate = function (models) {

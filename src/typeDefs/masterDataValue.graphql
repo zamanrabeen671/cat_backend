@@ -2,6 +2,7 @@ type MasterDataValue {
 	id: Int!
     masterDataId: Int!
 	name: String!
+	description: String!
 }
 
 type MasterDataValuePage {
@@ -13,6 +14,7 @@ input MasterDataValueFilter {
     q: String
     id: Int
     name: String
+    description: String
 }
 
 extend type Query {

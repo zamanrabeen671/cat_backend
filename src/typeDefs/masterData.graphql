@@ -2,6 +2,9 @@ type MasterData {
 	id: Int!
 	name: String!
 	type: String!
+    category: String!
+    nameDescription: String!
+    categoryDescription: String!
     masterDataValues: [MasterDataValue!]
 }
 
@@ -15,10 +18,14 @@ input MasterDataFilter {
     id: Int
     name: String
     type: String
+    category: String
+    nameDescription: String
+    categoryDescription: String
 }
 
 input MasterDataValueInput {
     name: String!
+    description: String!
 }
 
 extend type Query {
@@ -33,11 +40,14 @@ extend type Query {
 }
 
 extend type Mutation {
-	createMasterData(name: String!, type: String!, masterDataValues: [MasterDataValueInput!]): MasterData!
+	createMasterData(name: String!, type: String!, category: String!, nameDescription: String!, categoryDescription: String!, masterDataValues: [MasterDataValueInput!]): MasterData!
     updateMasterData(
         id: Int!
         name: String!
         type: String!
+        category: String!
+        nameDescription: String!
+        categoryDescription: String!
         masterDataValues: [MasterDataValueInput!]
     ): MasterData!
     deleteMasterData(id: Int): Void
