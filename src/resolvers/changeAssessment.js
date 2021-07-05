@@ -1,0 +1,186 @@
+const models = require("../models");
+import { paginate, paginateResults, createWhereFilter } from "../utils/common";
+require("dotenv").config();
+
+const getChangeAssessment = async (root, { id }) => {
+    try {
+        return models.ChangeAssessment.findByPk(id, {
+            include: [
+                {
+                    model: models.Project,
+                    as: "project",
+                    required: false,
+                },
+                {
+                    model: models.BusinessUnit,
+                    as: "businessUnit",
+                    required: false,
+                },
+                {
+                    model: models.ChangeAssessmentValue,
+                    as: "changeAssessmentValues",
+                    required: false,
+                    include: [
+                        {
+                            model: models.AssessmentSection,
+                            as: "assessmentSection",
+                            required: false,
+                        },
+                        {
+                            model: models.AssessmentType,
+                            as: "assessmentType",
+                            required: false,
+                        },
+                        {
+                            model: models.AssessmentSubType,
+                            as: "assessmentSubType",
+                            required: false,
+                        },
+                        {
+                            model: models.AssessmentValue,
+                            as: "assessmentValue",
+                            required: false,
+                        },
+                    ],
+                },
+            ],
+        });
+    } catch (error) {
+        throw new Error(error.message);
+    }
+};
+
+const getAllChangeAssessments = async (
+    root,
+    { page = 1, perPage = 10, sortField = "id", sortOrder = "DESC", filter }
+) => {
+    const default_search_fields = ["name"];
+    const where_filter = createWhereFilter(filter, default_search_fields);
+
+    try {
+        const changeAssessments = await models.ChangeAssessment.findAndCountAll(
+            paginate(
+                {
+                    where: where_filter,
+                },
+                { page, perPage },
+                {
+                    sortField: sortField,
+                    sortOrder: sortOrder,
+                }
+            )
+        );
+
+        return paginateResults(changeAssessments.rows, changeAssessments.count);
+    } catch (error) {
+        throw new Error(error.message);
+    }
+};
+
+const createChangeAssessment = async (
+    root,
+    {
+        projectId,
+        businessUnitId,
+        assessedDate,
+        q1,
+        q2,
+        q3,
+        q4,
+        changeAssessmentValues,
+    }
+) => {
+    try {
+        const changeAssessment = await models.ChangeAssessment.create({
+            projectId,
+            businessUnitId,
+            assessedDate,
+            q1,
+            q2,
+            q3,
+            q4,
+        });
+
+        if (changeAssessmentValues)
+            await models.ChangeAssessmentValue.bulkCreate(
+                changeAssessmentValues.map((changeAssessmentValue) => ({
+                    ...changeAssessmentValue,
+                    changeAssessmentId: changeAssessment.id,
+                }))
+            );
+
+        return changeAssessment;
+    } catch (error) {
+        console.log(error);
+        throw new Error(error.message);
+    }
+};
+
+const updateChangeAssessment = async (
+    root,
+    { id, name, description, resource, action }
+) => {
+    const allow = true;
+
+    // validate existence of record for the provided ID
+    const changeAssessment = await models.ChangeAssessment.findByPk(id);
+    if (!changeAssessment) {
+        throw new UserInputError(`no record found for the id: ${id}`);
+    }
+
+    // update the record if no error found
+    try {
+        await models.sequelize.transaction((tx) => {
+            return models.ChangeAssessment.update(
+                {
+                    name,
+                    description,
+                    resource,
+                    action,
+                    allow,
+                },
+                {
+                    transaction: tx,
+                    where: { id: id },
+                    returning: true,
+                    plain: true,
+                }
+            );
+        });
+
+        // get the updated record
+        const changeAssessment = await models.ChangeAssessment.findByPk(id);
+
+        return changeAssessment;
+    } catch (error) {
+        throw new Error(error.message);
+    }
+};
+
+const deleteChangeAssessment = async (root, { id }) => {
+    const changeAssessment = await models.ChangeAssessment.findByPk(id);
+    if (!role) {
+        throw new UserInputError(`no record found for the id: ${id}`);
+    }
+    try {
+        const changeAssessment = await models.ChangeAssessment.destroy({
+            where: { id },
+        });
+
+        return changeAssessment;
+    } catch (error) {
+        throw new Error(error.message);
+    }
+};
+
+export default {
+    Query: {
+        changeAssessment: getChangeAssessment,
+        // allChangeAssessments: getAllChangeAssessments,
+    },
+    Mutation: {
+        createChangeAssessment: createChangeAssessment,
+        updateChangeAssessment: updateChangeAssessment,
+        deleteChangeAssessment: deleteChangeAssessment,
+    },
+};

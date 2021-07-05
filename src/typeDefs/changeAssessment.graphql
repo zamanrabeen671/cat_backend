@@ -1,0 +1,49 @@
+type ChangeAssessment {
+  id: Int!
+  projectId: Int!
+  businessUnitId: Int!
+  assessedDate: Date!
+  q1: Boolean!
+  q2: Boolean!
+  q3: Int!
+  q4: Int!
+  changeAssessmentValues: [ChangeAssessmentValue!]
+}
+
+input ChangeAssessmentValueInput {
+  assessmentSectionId: Int!
+  assessmentTypeId: Int!
+  assessmentSubTypeId: Int!
+  assessmentValueId: Int!
+}
+
+extend type Query {
+  changeAssessment(id: Int!): ChangeAssessment
+}
+
+extend type Mutation {
+  createChangeAssessment(
+    projectId: Int!
+    businessUnitId: Int!
+    assessedDate: Date!
+    q1: Boolean!
+    q2: Boolean!
+    q3: Int!
+    q4: Int!
+    changeAssessmentValues: [ChangeAssessmentValueInput!]
+  ): ChangeAssessment!
+
+  updateChangeAssessment(
+    id: Int!
+    projectId: Int!
+    assessmentSectionId: Int!
+    businessUnitId: Int!
+    assessedDate: Date!
+    q1: Boolean!
+    q2: Boolean!
+    q3: Int!
+    q4: Int!
+    changeAssessmentValues: [ChangeAssessmentValueInput!]
+  ): ChangeAssessment!
+  deleteChangeAssessment(id: Int): Void
+}

@@ -13,6 +13,7 @@ import {
     userLoginActivityResolver,
     masterDataResolver,
     projectResolver,
+    changeAssessmentResolver,
 } from "./resolvers";
 import { AuthenticationError } from "apollo-server";
 
@@ -27,6 +28,12 @@ const baseTypeDefs = gql`
         H
         M
         L
+    }
+    enum Significance {
+        H
+        M
+        L
+        N
     }
 `
 
@@ -49,7 +56,7 @@ const context = async ({ req }) => {
 
 const server = new ApolloServer({
     typeDefs: [baseTypeDefs, ...typeDefs],
-    resolvers: _.merge({}, baseResolver, userResolver, roleResolver, permissionResolver, businessUnitResolver, userLoginActivityResolver, masterDataResolver, projectResolver),
+    resolvers: _.merge({}, baseResolver, userResolver, roleResolver, permissionResolver, businessUnitResolver, userLoginActivityResolver, masterDataResolver, projectResolver, changeAssessmentResolver,),
     context,
     introspection: true,
     playground: true,

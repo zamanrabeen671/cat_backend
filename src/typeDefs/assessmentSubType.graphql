@@ -1,0 +1,6 @@
+type AssessmentSubType {
+  id: Int!
+  name: String!
+  description: String!
+  assessmentTypeId: Int!
+}

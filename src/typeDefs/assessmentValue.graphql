@@ -1,0 +1,21 @@
+type AssessmentValue {
+  id: Int!
+  impactNature: String!
+  description: String!
+  significance: Significance!
+  rating: Int!
+}
+
+type AssessmentValuePage {
+  items: [AssessmentValue]
+  totalCount: Int
+}
+
+input AssessmentValueFilter {
+  q: String
+  id: Int
+  impactNature: String
+  description: String
+  significance: Significance
+  rating: Int
+}

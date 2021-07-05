@@ -6,7 +6,7 @@ import businessUnitResolver from "./businessUnit";
 import userLoginActivityResolver from "./userLoginActivity";
 import masterDataResolver from "./masterData";
 import projectResolver from "./project";
-
+import changeAssessmentResolver from "./changeAssessment";
 
 export {
     baseResolver,
@@ -17,4 +17,5 @@ export {
     userLoginActivityResolver,
     masterDataResolver,
     projectResolver,
-}
+    changeAssessmentResolver,
+};
