@@ -3,4 +3,5 @@ type AssessmentType {
   name: String!
   description: String!
   assessmentSectionId: Int!
+  assessmentSubTypes: [AssessmentSubType!]
 }

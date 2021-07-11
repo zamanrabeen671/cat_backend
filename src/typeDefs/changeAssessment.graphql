@@ -7,7 +7,7 @@ type ChangeAssessment {
   q2: Boolean!
   q3: Int!
   q4: Int!
-  changeAssessmentValues: [ChangeAssessmentValue!]
+  changeAssessmentValues: [ChangeAssessmentValue!]!
 }
 
 input ChangeAssessmentValueInput {

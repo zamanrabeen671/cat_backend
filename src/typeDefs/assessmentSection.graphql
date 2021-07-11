@@ -1,4 +1,26 @@
 type AssessmentSection {
   id: Int!
   name: String!
+  assessmentTypes: [AssessmentType!]
+}
+
+input AssessmentSectionFilter {
+  q: String
+  id: Int
+  name: String
+}
+type AssessmentSectionPage {
+  items: [AssessmentSection]
+  totalCount: Int
+}
+
+extend type Query {
+  assessmentSection(id: Int!): AssessmentSection
+  allAssessmentSections(
+    page: Int
+    perPage: Int
+    sortField: String
+    sortOrder: String
+    filter: AssessmentSectionFilter
+  ): AssessmentSectionPage
 }

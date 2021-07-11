@@ -8,15 +8,16 @@ module.exports = {
                 primaryKey: true,
                 type: Sequelize.INTEGER,
             },
-            impactNature: {
+            nature: {
                 allowNull: false,
+                unique: true,
                 type: Sequelize.STRING,
             },
             description: {
                 allowNull: false,
                 type: Sequelize.STRING,
             },
-            significance: {
+            signific: {
                 allowNull: false,
                 type: Sequelize.ENUM("H", "M", "L", "N"),
             },

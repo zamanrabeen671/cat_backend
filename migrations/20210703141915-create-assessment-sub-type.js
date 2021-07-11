@@ -10,15 +10,23 @@ module.exports = {
             },
             name: {
                 allowNull: false,
-                unique: true,
                 type: Sequelize.STRING,
             },
             description: {
                 allowNull: false,
                 type: Sequelize.STRING,
             },
+            assessmentSectionId: {
+                allowNull: true,
+                type: Sequelize.INTEGER,
+                onDelete: "RESTRICT",
+                references: {
+                    model: "AssessmentSections",
+                    key: "id",
+                },
+            },
             assessmentTypeId: {
-                allowNull: false,
+                allowNull: true,
                 type: Sequelize.INTEGER,
                 onDelete: "RESTRICT",
                 references: {

@@ -15,9 +15,19 @@ module.exports = (sequelize, DataTypes) => {
     );
 
     AssessmentValueMapping.associate = function (models) {
-        models.AssessmentValue.belongsToMany(models.AssessmentSubType, {
+        models.AssessmentType.belongsToMany(models.AssessmentValue, {
+            through: models.AssessmentValueMapping,
+            as: "assessmentValues",
+            foreignKey: "assessmentTypeId",
+        });
+        models.AssessmentValue.belongsToMany(models.AssessmentType, {
             through: models.AssessmentValueMapping,
             as: "assessmentTypes",
+            foreignKey: "assessmentValueId",
+        });
+        models.AssessmentValue.belongsToMany(models.AssessmentSubType, {
+            through: models.AssessmentValueMapping,
+            as: "assessmentSubTypes",
             foreignKey: "assessmentValueId",
         });
         models.AssessmentSubType.belongsToMany(models.AssessmentValue, {

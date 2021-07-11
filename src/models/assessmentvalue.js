@@ -2,9 +2,9 @@
 const { Model } = require("sequelize");
 module.exports = (sequelize, DataTypes) => {
     const AssessmentValue = sequelize.define("AssessmentValue", {
-        impactNature: DataTypes.STRING,
+        nature: DataTypes.STRING,
         description: DataTypes.STRING,
-        significance: DataTypes.ENUM("H", "M", "L", "N"),
+        signific: DataTypes.ENUM("H", "M", "L", "N"),
         rating: DataTypes.INTEGER,
     });
 

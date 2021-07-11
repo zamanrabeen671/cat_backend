@@ -109,7 +109,7 @@ const createChangeAssessment = async (
                 }))
             );
 
-        return changeAssessment;
+        return getChangeAssessment(null, { id: changeAssessment.id });
     } catch (error) {
         console.log(error);
         throw new Error(error.message);

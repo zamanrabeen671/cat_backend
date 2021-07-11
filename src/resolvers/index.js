@@ -7,6 +7,8 @@ import userLoginActivityResolver from "./userLoginActivity";
 import masterDataResolver from "./masterData";
 import projectResolver from "./project";
 import changeAssessmentResolver from "./changeAssessment";
+import assessmentSectionResolver from "./assessmentSection";
+import assessmentValueResolver from "./assessmentValue";
 
 export {
     baseResolver,
@@ -18,4 +20,6 @@ export {
     masterDataResolver,
     projectResolver,
     changeAssessmentResolver,
+    assessmentSectionResolver,
+    assessmentValueResolver,
 };
