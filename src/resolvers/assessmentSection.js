@@ -1,6 +1,6 @@
 require("dotenv").config();
 const models = require("../models");
-import { paginate, paginateResults, createWhereFilter } from "../utils/common";
+import { paginateWithMultiOrdering, paginateResults, createWhereFilter } from "../utils/common";
 import _ from "lodash";
 
 const getAssessmentSection = async (root, { id }) => {
@@ -40,7 +40,7 @@ const getAllAssessmentSections = async (
     try {
         const assessmentSections =
             await models.AssessmentSection.findAndCountAll(
-                paginate(
+                paginateWithMultiOrdering(
                     {
                         where: where_filter,
                         include: {
@@ -60,10 +60,9 @@ const getAllAssessmentSections = async (
                         },
                     },
                     { page, perPage },
-                    {
-                        sortField: sortField,
-                        sortOrder: sortOrder,
-                    }
+                    [
+                        [{ model: models.AssessmentType, as: "assessmentTypes" }, { model: models.AssessmentSubType, as: "assessmentSubTypes" }, "id", "ASC"],
+                    ],
                 )
             );
 
