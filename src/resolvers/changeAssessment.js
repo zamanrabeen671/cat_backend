@@ -1,6 +1,8 @@
 const models = require("../models");
 import { paginate, paginateResults, createWhereFilter } from "../utils/common";
 require("dotenv").config();
+import _ from 'lodash';
+import { ApolloError, UserInputError } from "apollo-server";
 
 const getChangeAssessment = async (root, { id }) => {
     try {
@@ -111,6 +113,12 @@ const createChangeAssessment = async (
 
         return getChangeAssessment(null, { id: changeAssessment.id });
     } catch (error) {
+        // If the execution reaches this line, an error occurred.
+        // The transaction has already been rolled back automatically by Sequelize!
+
+        if (error.name === "UserInputError")
+            throw new UserInputError(error.message)
+
         console.log(error);
         throw new Error(error.message);
     }
@@ -118,9 +126,18 @@ const createChangeAssessment = async (
 
 const updateChangeAssessment = async (
     root,
-    { id, name, description, resource, action }
+    {
+        id,
+        projectId,
+        businessUnitId,
+        assessedDate,
+        q1,
+        q2,
+        q3,
+        q4,
+        changeAssessmentValues,
+    }
 ) => {
-    const allow = true;
 
     // validate existence of record for the provided ID
     const changeAssessment = await models.ChangeAssessment.findByPk(id);
@@ -130,29 +147,55 @@ const updateChangeAssessment = async (
 
     // update the record if no error found
     try {
-        await models.sequelize.transaction((tx) => {
-            return models.ChangeAssessment.update(
+        const updatedChangeAssessment = await models.sequelize.transaction(async (t) => {
+            await models.ChangeAssessment.update(
                 {
-                    name,
-                    description,
-                    resource,
-                    action,
-                    allow,
+                    projectId,
+                    businessUnitId,
+                    assessedDate,
+                    q1,
+                    q2,
+                    q3,
+                    q4,
                 },
                 {
-                    transaction: tx,
+                    transaction: t,
                     where: { id: id },
                     returning: true,
                     plain: true,
                 }
             );
+
+            const changeAssessment = await getChangeAssessment(null, { id: id });
+
+            const changeAssessmentValueIds = _.map(changeAssessment.changeAssessmentValues, 'id');
+
+            // remove all the associated values
+            if (changeAssessmentValueIds)
+                await models.ChangeAssessmentValue.destroy({ transaction: t, where: { id: changeAssessmentValueIds }, })
+
+            if (changeAssessmentValues)
+                await models.ChangeAssessmentValue.bulkCreate(
+                    changeAssessmentValues.map((changeAssessmentValue) => ({
+                        ...changeAssessmentValue,
+                        changeAssessmentId: changeAssessment.id,
+                    })),
+                    { transaction: t }
+                );
+
+            return changeAssessment;
         });
 
-        // get the updated record
-        const changeAssessment = await models.ChangeAssessment.findByPk(id);
+        return await getChangeAssessment(null, { id: updatedChangeAssessment.id });
 
-        return changeAssessment;
     } catch (error) {
+        // If the execution reaches this line, an error occurred.
+        // The transaction has already been rolled back automatically by Sequelize!
+
+        if (error.name === "UserInputError")
+            throw new UserInputError(error.message)
+
+        console.log(error);
         throw new Error(error.message);
     }
 };
@@ -176,7 +219,7 @@ const deleteChangeAssessment = async (root, { id }) => {
 export default {
     Query: {
         changeAssessment: getChangeAssessment,
-        // allChangeAssessments: getAllChangeAssessments,
+        allChangeAssessments: getAllChangeAssessments,
     },
     Mutation: {
         createChangeAssessment: createChangeAssessment,

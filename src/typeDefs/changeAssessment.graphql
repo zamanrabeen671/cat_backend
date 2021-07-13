@@ -17,8 +17,28 @@ input ChangeAssessmentValueInput {
   assessmentValueId: Int!
 }
 
+input ChangeAssessmentFilter {
+  q: String
+  id: Int
+  projectId: Int
+  businessUnitId: Int
+  assessedDate: Date
+}
+
+type ChangeAssessmentFilterPage {
+  items: [ChangeAssessment]
+  totalCount: Int
+}
+
 extend type Query {
   changeAssessment(id: Int!): ChangeAssessment
+  allChangeAssessments(
+    page: Int
+    perPage: Int
+    sortField: String
+    sortOrder: String
+    filter: ChangeAssessmentFilter
+  ): ChangeAssessmentFilterPage
 }
 
 extend type Mutation {
@@ -36,7 +56,6 @@ extend type Mutation {
   updateChangeAssessment(
     id: Int!
     projectId: Int!
-    assessmentSectionId: Int!
     businessUnitId: Int!
     assessedDate: Date!
     q1: Boolean!
