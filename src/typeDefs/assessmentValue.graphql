@@ -1,0 +1,34 @@
+type AssessmentValue {
+    id: Int!
+    nature: String!
+    description: String!
+    signific: Significance!
+    rating: Int!
+    assessmentSubTypes: [AssessmentSubType]
+}
+
+input AssessmentValueFilter {
+    q: String
+    id: Int
+    nature: String
+    description: String
+    signific: Significance
+    rating: Int
+    assessmentSubTypeIds: [Int!]
+}
+
+type AssessmentValuePage {
+    items: [AssessmentValue]
+    totalCount: Int
+}
+
+extend type Query {
+    assessmentValue(id: Int!): AssessmentValue
+    allAssessmentValues(
+        page: Int
+        perPage: Int
+        sortField: String
+        sortOrder: String
+        filter: AssessmentValueFilter
+    ): AssessmentValuePage
+}
