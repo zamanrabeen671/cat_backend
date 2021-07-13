@@ -18,18 +18,27 @@ export default {
         async allBusinessUnits(root, { page = 1, perPage = 10, sortField = "id", sortOrder = "DESC", filter }) {
             const default_search_fields = ["name"];
             const where_filter = createWhereFilter(filter, default_search_fields);
-
+            const project_where_filter = where_filter && where_filter.projectId ? { id: where_filter.projectId } : null;
+            delete where_filter.projectId;
             try {
                 // models.guard.init().allow('admin').to(['view', 'edit']).on('blog').commit();
                 // models.User.findByPk(1).assignRole('admin')
                 const businessUnits = await models.BusinessUnit.findAndCountAll(
                     paginate({
                         where: where_filter, // conditions
-                        include: {
-                            model: models.BusinessUnit,
-                            as: 'parentBusinessUnit',
-                            required: false
-                        },
+                        include: [
+                            {
+                                model: models.BusinessUnit,
+                                as: 'parentBusinessUnit',
+                                required: false
+                            },
+                            {
+                                model: models.Project,
+                                as: 'projects',
+                                required: Boolean(project_where_filter),
+                                where: project_where_filter,
+                            },
+                        ]
                     },
                         { page, perPage },
                         {

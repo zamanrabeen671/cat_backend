@@ -84,7 +84,6 @@ const createChangeAssessment = async (
     {
         projectId,
         businessUnitId,
-        assessedDate,
         q1,
         q2,
         q3,
@@ -96,7 +95,6 @@ const createChangeAssessment = async (
         const changeAssessment = await models.ChangeAssessment.create({
             projectId,
             businessUnitId,
-            assessedDate,
             q1,
             q2,
             q3,
@@ -130,7 +128,6 @@ const updateChangeAssessment = async (
         id,
         projectId,
         businessUnitId,
-        assessedDate,
         q1,
         q2,
         q3,
@@ -152,7 +149,6 @@ const updateChangeAssessment = async (
                 {
                     projectId,
                     businessUnitId,
-                    assessedDate,
                     q1,
                     q2,
                     q3,
