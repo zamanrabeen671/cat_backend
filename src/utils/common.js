@@ -16,6 +16,18 @@ export const paginate = (query, { page, perPage }, { sortField, sortOrder }) => 
     };
 };
 
+export const paginateWithMultiOrdering = (query, { page, perPage }, order) => {
+    const offset = ((page - 1) * perPage);
+    const limit = perPage;
+
+    return {
+        ...query,
+        offset,
+        limit,
+        order,
+    };
+};
+
 export const paginateResults = (items, totalCount) => {
     return {
         items,
@@ -133,7 +145,7 @@ export const createSearchableWhereFilter = (filter, default_search_fields) => {
         if (fields) {
             where_filter[Op.or] = fields.map((field) => {
                 let obj = {};
-                
+
                 // iLike is the postgres Op  
                 obj[field] = { [Op.iLike]: `%${filter.q}%` };
                 return obj;
@@ -156,7 +168,7 @@ export const createWhereFilter = (filter, default_search_fields) => {
     let formatted_filter = {};
     if (filter) {
         const searchable_filter = createSearchableWhereFilter(filter, default_search_fields);
-        const excludeIds = filter && filter.excludeIds ? {"id": { [Op.not]:  filter.excludeIds}} : null;
+        const excludeIds = filter && filter.excludeIds ? { "id": { [Op.not]: filter.excludeIds } } : null;
 
         delete filter.excludeIds;
         delete filter.q;

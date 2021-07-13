@@ -1,0 +1,11 @@
+type ChangeAssessmentValue {
+  id: Int!
+  assessmentSectionId: Int!
+  assessmentTypeId: Int!
+  assessmentSubTypeId: Int!
+  assessmentValueId: Int!
+  assessmentSection: AssessmentSection
+  assessmentType: AssessmentType
+  assessmentSubType: AssessmentSubType
+  assessmentValue: AssessmentValue
+}
