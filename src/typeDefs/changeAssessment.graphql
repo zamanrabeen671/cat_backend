@@ -2,11 +2,12 @@ type ChangeAssessment {
   id: Int!
   projectId: Int!
   businessUnitId: Int!
-  assessedDate: Date!
   q1: Boolean!
   q2: Boolean!
   q3: Int!
   q4: Int!
+  createdAt: Date
+  updatedAt: Date
   changeAssessmentValues: [ChangeAssessmentValue!]!
 }
 
@@ -22,7 +23,8 @@ input ChangeAssessmentFilter {
   id: Int
   projectId: Int
   businessUnitId: Int
-  assessedDate: Date
+  createdAt: Date
+  updatedAt: Date
 }
 
 type ChangeAssessmentFilterPage {
@@ -45,7 +47,6 @@ extend type Mutation {
   createChangeAssessment(
     projectId: Int!
     businessUnitId: Int!
-    assessedDate: Date!
     q1: Boolean!
     q2: Boolean!
     q3: Int!
@@ -57,7 +58,6 @@ extend type Mutation {
     id: Int!
     projectId: Int!
     businessUnitId: Int!
-    assessedDate: Date!
     q1: Boolean!
     q2: Boolean!
     q3: Int!

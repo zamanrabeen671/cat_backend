@@ -4,7 +4,6 @@ module.exports = (sequelize, DataTypes) => {
     const ChangeAssessment = sequelize.define(
         "ChangeAssessment",
         {
-            assessedDate: DataTypes.DATE,
             q1: DataTypes.BOOLEAN,
             q2: DataTypes.BOOLEAN,
             q3: DataTypes.INTEGER,
