@@ -18,6 +18,7 @@ input BusinessUnitFilter {
   status: Boolean
   parentBusinessUnitId: Int
   excludeIds: [Int!]
+  projectId: Int
 }
 type BusinessUnitPage {
   items: [BusinessUnit]
