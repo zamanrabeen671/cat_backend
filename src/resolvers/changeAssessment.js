@@ -79,6 +79,125 @@ const getAllChangeAssessments = async (
     }
 };
 
+const getAssessmentOverview = async (
+    root,
+    { projectId, businessUnitId }
+) => {
+    const where_filter = { projectId, businessUnitId };
+
+    try {
+        const changeAssessments = await models.ChangeAssessment.findAndCountAll(
+            paginate(
+                {
+                    where: where_filter,
+                    include: [
+                        {
+                            model: models.Project,
+                            as: "project",
+                            required: false,
+                            include: {
+                                model: models.User,
+                                as: "changeLeader",
+                                required: false,
+                            }
+                        },
+                        {
+                            model: models.ChangeAssessmentValue,
+                            as: "changeAssessmentValues",
+                            required: false,
+                            include: [
+                                {
+                                    model: models.AssessmentType,
+                                    as: "assessmentType",
+                                    required: false,
+                                },
+                                {
+                                    model: models.AssessmentSubType,
+                                    as: "assessmentSubType",
+                                    required: false,
+                                },
+                                {
+                                    model: models.AssessmentValue,
+                                    as: "assessmentValue",
+                                    required: false,
+                                },
+                            ]
+                        },
+                    ]
+                },
+                { page: 1, perPage: 1 },
+                {
+                    sortField: "id",
+                    sortOrder: "DESC",
+                }
+            )
+        );
+
+        if (!changeAssessments || (changeAssessments && changeAssessments.rows.length === 0)) {
+            throw new UserInputError(`no assessments found`);
+        }
+
+        // there should be only one change assessment for provided Project and BU
+        const changeAssessment = changeAssessments.rows[0]
+
+        // sum of all ratings of "overall change assessment", "change environment", "change components" except "new roles" of "overall change assessment"  { exclude_ids = [6, 20] }
+        /*
+        const assessmentSubTypeIdFilter = [1, 2, 3, 4, 5, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48]
+        const overallChangeImpact = changeAssessment.changeAssessmentValues
+            .filter(changeAssessmentValue => assessmentSubTypeIdFilter.includes(changeAssessmentValue.assessmentSubTypeId));
+        */
+
+        const overallChangeImpacts = changeAssessment
+            .changeAssessmentValues
+            .filter(
+                changeAssessmentValue => (
+                    changeAssessmentValue.assessmentSubTypeId >= 1 &&
+                    changeAssessmentValue.assessmentSubTypeId <= 48 &&
+                    changeAssessmentValue.assessmentSubTypeId != 6 &&
+                    changeAssessmentValue.assessmentSubTypeId != 20
+                )
+            );
+
+        const overallChangeImpactValue = overallChangeImpacts.reduce((a, { assessmentValue: { rating } }) => a + rating, 0);
+
+        const changeManagementImpacts = overallChangeImpacts.filter(overallChangeImpact => overallChangeImpact.assessmentSectionId === 4);
+
+        const scaleEffortValues = overallChangeImpacts.filter(overallChangeImpact => overallChangeImpact.assessmentSubType.name === "Rating - Scale/Effort");
+        const overallChangeMgtImpactValue1 = scaleEffortValues.reduce((a, { assessmentValue: { rating } }) => a + rating, 0);
+
+        const challengeValues = overallChangeImpacts.filter(overallChangeImpact => overallChangeImpact.assessmentSubType.name === "Rating - Challenge");
+        const overallChangeMgtImpactValue2 = challengeValues.reduce((a, { assessmentValue: { rating } }) => a + rating, 0);
+
+        const overallChangeMgtImpactValues = [overallChangeMgtImpactValue1, overallChangeMgtImpactValue2]
+
+        return {
+            id: changeAssessment.id,
+            projectId: changeAssessment.projectId,
+            project: changeAssessment.project,
+            businessUnitId: changeAssessment.businessUnitId,
+            overallChangeImpactValue: overallChangeImpactValue,
+            changeManagementImpacts: changeManagementImpacts,
+            // scaleEffortImpacts:scaleEffortValues,
+            // challengeImpacts:challengeValues,
+            overallChangeMgtImpactValues: overallChangeMgtImpactValues,
+            q1: changeAssessment.q1,
+            q2: changeAssessment.q2,
+            q3: changeAssessment.q3,
+            q4: changeAssessment.q4,
+            createdAt: changeAssessment.createdAt,
+            updatedAt: changeAssessment.updatedAt,
+        };
+
+    } catch (error) {
+        console.log(error)
+
+        if (error.name === "UserInputError")
+            throw new UserInputError(error.message)
+
+        throw new Error(error.message);
+    }
+};
+
 const createChangeAssessment = async (
     root,
     {
@@ -216,6 +335,7 @@ export default {
     Query: {
         changeAssessment: getChangeAssessment,
         allChangeAssessments: getAllChangeAssessments,
+        assessmentOverview: getAssessmentOverview,
     },
     Mutation: {
         createChangeAssessment: createChangeAssessment,
