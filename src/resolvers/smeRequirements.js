@@ -1,0 +1,202 @@
+require("dotenv").config();
+const models = require("../models");
+import { paginate, paginateResults, createWhereFilter } from "../utils/common";
+import _ from "lodash";
+import { UserInputError } from "apollo-server";
+
+const getSmeRequirement = async (root, { id }) => {
+    try {
+        const smeRequirement = await models.SmeRequirement.findByPk(id, {
+            include: [
+                {
+                    model: models.Project,
+                    as: "project",
+                    // required: false,
+                },
+                {
+                    model: models.BusinessUnit,
+                    as: "businessUnit",
+                    // required: false,
+                },
+            ],
+        });
+
+        return smeRequirement;
+    } catch (error) {
+        throw new Error(error.message);
+    }
+};
+
+const getAllSmeRequirements = async (
+    root,
+    { page = 1, perPage = 10, sortField = "id", sortOrder = "DESC", filter }
+) => {
+    const where_filter = createWhereFilter(filter);
+
+    try {
+        const smeRequirements = await models.SmeRequirement.findAndCountAll(
+            paginate(
+                {
+                    where: where_filter,
+                    include: [
+                        {
+                            model: models.Project,
+                            as: "project",
+                            // required: false,
+                        },
+                        {
+                            model: models.BusinessUnit,
+                            as: "businessUnit",
+                            // required: false,
+                        },
+                    ],
+                },
+                { page, perPage },
+                {
+                    sortField: sortField,
+                    sortOrder: sortOrder,
+                },
+            )
+        );
+
+        return paginateResults(smeRequirements.rows, smeRequirements.count);
+    } catch (error) {
+        console.log(error);
+        throw new Error(error.message)
+    }
+};
+
+const createSmeRequirements = async (root, { projectId, businessUnitId, smeRequirements }) => {
+    console.log({ projectId, businessUnitId, smeRequirements })
+
+    
+    const project = await models.Project.findByPk(projectId);
+    if (!project) {
+        throw new UserInputError(`no record found for the projectId: ${projectId}`)
+    }
+
+    const businessUnit = await models.BusinessUnit.findByPk(businessUnitId);
+    if (!businessUnit) {
+        throw new UserInputError(`no record found for the businessUnitId: ${businessUnitId}`)
+    }
+
+    try {
+        const createdSmeRequirements = await models.sequelize.transaction(
+            async (t) => {
+
+                const smeRequirementWithRelation = smeRequirements ?
+                    smeRequirements.map(smeRequirement => ({
+                        projectId,
+                        businessUnitId,
+                        startDate: smeRequirement.startDate,
+                        endDate: smeRequirement.endDate,
+                        employees: smeRequirement.employees
+                    })) :
+                    null;
+
+                const createdSmeRequirements = smeRequirementWithRelation ?
+                    await models.SmeRequirement.bulkCreate(smeRequirementWithRelation, { transaction: t }) :
+                    null;
+
+                return createdSmeRequirements;
+            }
+        );
+
+        return createdSmeRequirements;
+    } catch (error) {
+        console.log(error);
+
+        // If the execution reaches this line, an error occurred.
+        // The transaction has already been rolled back automatically by Sequelize!
+        if (error.name === "UserInputError")
+            throw new UserInputError(error.message)
+
+        throw new Error(error.message);
+    }
+};
+
+const updateSmeRequirements = async (root, { projectId, businessUnitId, smeRequirements }) => {
+    const project = await models.Project.findByPk(projectId);
+    if (!project) {
+        throw new UserInputError(`no record found for the projectId: ${projectId}`)
+    }
+
+    const businessUnit = await models.BusinessUnit.findByPk(businessUnitId);
+    if (!businessUnit) {
+        throw new UserInputError(`no record found for the businessUnitId: ${businessUnitId}`)
+    }
+
+    // update the record if no error found
+    try {
+        const updatedSmeRequirements = await models.sequelize.transaction(
+            async (t) => {
+                const currentSmeRequirements = await models.SmeRequirement.findAll({
+                    where: {
+                        projectId,
+                        businessUnitId
+                    }
+                });
+                const currentSmeRequirementIds = _.map(currentSmeRequirements, 'id');
+
+                // remove all the associated values
+                if (currentSmeRequirementIds)
+                    await models.SmeRequirement.destroy({ transaction: t, where: { id: currentSmeRequirementIds }, })
+
+                const smeRequirementWithRelation = smeRequirements ?
+                    smeRequirements.map(smeRequirement => ({
+                        projectId,
+                        businessUnitId,
+                        startDate: smeRequirement.startDate,
+                        endDate: smeRequirement.endDate,
+                        employees: smeRequirement.employees
+                    })) :
+                    null;
+
+                const createdSmeRequirements = smeRequirementWithRelation ?
+                    await models.SmeRequirement.bulkCreate(smeRequirementWithRelation, { transaction: t }) :
+                    null;
+
+                return createdSmeRequirements;
+            }
+        );
+
+        return updatedSmeRequirements;
+    } catch (error) {
+        console.log(error);
+
+        // If the execution reaches this line, an error occurred.
+        // The transaction has already been rolled back automatically by Sequelize!
+        if (error.name === "UserInputError")
+            throw new UserInputError(error.message)
+
+        throw new Error(error.message);
+    }
+};
+
+const deleteSmeRequirement = async (root, { id }) => {
+    const smeRequirement = await models.SmeRequirement.findByPk(id);
+    if (!smeRequirement) {
+        throw new UserInputError(`no record found for the id: ${id}`);
+    }
+    try {
+        const smeRequirement = await models.SmeRequirement.destroy({
+            where: { id },
+        });
+
+        return smeRequirement;
+    } catch (error) {
+        throw new Error(error.message);
+    }
+};
+
+export default {
+    Query: {
+        smeRequirement: getSmeRequirement,
+        allSmeRequirements: getAllSmeRequirements,
+    },
+    Mutation: {
+        createSmeRequirements: createSmeRequirements,
+        updateSmeRequirements: updateSmeRequirements,
+        deleteSmeRequirement: deleteSmeRequirement,
+    },
+};

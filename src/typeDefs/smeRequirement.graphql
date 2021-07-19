@@ -1,0 +1,53 @@
+type SmeRequirement {
+  id: Int!
+  projectId: Int!
+  businessUnitId: Int!
+  startDate: Date!
+  endDate: Date!
+  employees: Int!
+}
+
+input SmeRequirementFilter {
+  q: String
+  id: Int
+  projectId: Int
+  businessUnitId: Int
+  startDate: Date
+  endDate: Date
+}
+
+type SmeRequirementPage {
+  items: [SmeRequirement]
+  totalCount: Int
+}
+
+input SmeRequirementInput {
+  startDate: Date!
+  endDate: Date!
+  employees: Int!
+}
+
+extend type Query {
+  smeRequirement(id: Int!): SmeRequirement
+  allSmeRequirements(
+    page: Int
+    perPage: Int
+    sortField: String
+    sortOrder: String
+    filter: SmeRequirementFilter
+  ): SmeRequirementPage
+}
+
+extend type Mutation {
+  createSmeRequirements(
+    projectId: Int!
+    businessUnitId: Int!
+    smeRequirements: [SmeRequirementInput!]!
+  ): [SmeRequirement!]!
+  updateSmeRequirements(
+    projectId: Int!
+    businessUnitId: Int!
+    smeRequirements: [SmeRequirementInput!]!
+  ): [SmeRequirement!]!
+  deleteSmeRequirement(id: Int): Void
+}
