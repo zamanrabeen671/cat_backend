@@ -27,6 +27,92 @@ const getSmeRequirement = async (root, { id }) => {
     }
 };
 
+const getMonthlySmeRequirements = async (root, { projectId }) => {
+    try {
+        const where_filter = createWhereFilter({ projectId });
+
+        // const monthlySmeRequirements = await models.SmeRequirement.findAndCountAll(
+        //     paginate(
+        //         {
+        //             // distinct: true,
+        //             group: [
+        //                 models.sequelize.col('project.id'),
+        //                 models.sequelize.col('businessUnit.id'),
+        //                 models.sequelize.fn('date_part', 'month', models.sequelize.col('SmeRequirement.createdAt'))
+        //             ],
+        //             attributes: [
+        //                 models.sequelize.col('project.id'),
+        //                 models.sequelize.col('businessUnit.id'),
+        //                 // models.sequelize.col('SmeRequirement.projectId'),
+        //                 // models.sequelize.col('SmeRequirement.businessUnitId'),
+        //                 [models.sequelize.fn('date_part', 'month', models.sequelize.col('SmeRequirement.createdAt')), "month"],
+        //                 [models.sequelize.fn("SUM", models.sequelize.col('employees')), "totalEmployees"],
+        //             ],
+        //             include: [
+        //                 {
+        //                     model: models.Project,
+        //                     as: "project",
+        //                     attributes: ["id", "name"]
+        //                 },
+        //                 {
+        //                     model: models.BusinessUnit,
+        //                     as: "businessUnit",
+        //                     attributes: ["id", "name"]
+        //                 }
+        //             ],
+        //             where: where_filter,
+        //             raw: true
+        //         },
+        //         { page, perPage },
+        //         {
+        //             sortField: models.sequelize.col('businessUnit.id'),
+        //             sortOrder: sortOrder,
+        //         },
+        //     )
+        // );
+
+        const monthlySmeRequirements = await models.SmeRequirement.findAll({
+            group: [
+                models.sequelize.col('project.id'),
+                models.sequelize.col('businessUnit.id'),
+                models.sequelize.fn('date_part', 'month', models.sequelize.col('SmeRequirement.createdAt'))
+            ],
+            attributes: [
+                [models.sequelize.fn('date_part', 'month', models.sequelize.col('SmeRequirement.createdAt')), "month"],
+                [models.sequelize.fn("SUM", models.sequelize.col('employees')), "totalEmployees"],
+            ],
+            include: [
+                {
+                    model: models.Project,
+                    as: "project",
+                    attributes: ["id", "name"]
+                },
+                {
+                    model: models.BusinessUnit,
+                    as: "businessUnit",
+                    attributes: ["id", "name"]
+                }
+            ],
+            where: where_filter,
+            raw: true
+        });
+
+        return monthlySmeRequirements.map(monthlySmeRequirement => ({
+            businessUnitId: monthlySmeRequirement["businessUnit.id"],
+            businessUnit: {
+                id: monthlySmeRequirement["businessUnit.id"],
+                name: monthlySmeRequirement["businessUnit.name"]
+            },
+            month: monthlySmeRequirement.month,
+            totalEmployees: monthlySmeRequirement.totalEmployees,
+
+        }));
+    } catch (error) {
+        console.log(error)
+        throw new Error(error.message);
+    }
+};
+
 const getAllSmeRequirements = async (
     root,
     { page = 1, perPage = 10, sortField = "id", sortOrder = "DESC", filter }
@@ -69,7 +155,7 @@ const getAllSmeRequirements = async (
 const createSmeRequirements = async (root, { projectId, businessUnitId, smeRequirements }) => {
     console.log({ projectId, businessUnitId, smeRequirements })
 
-    
+
     const project = await models.Project.findByPk(projectId);
     if (!project) {
         throw new UserInputError(`no record found for the projectId: ${projectId}`)
@@ -193,6 +279,7 @@ export default {
     Query: {
         smeRequirement: getSmeRequirement,
         allSmeRequirements: getAllSmeRequirements,
+        monthlySmeRequirements: getMonthlySmeRequirements,
     },
     Mutation: {
         createSmeRequirements: createSmeRequirements,

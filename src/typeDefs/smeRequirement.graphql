@@ -4,7 +4,14 @@ type SmeRequirement {
   businessUnitId: Int!
   startDate: Date!
   endDate: Date!
-  employees: Int!
+  employees: Float!
+}
+
+type MonthlySmeRequirement {
+  businessUnitId: Int!
+  businessUnit: BusinessUnit!
+  month: Int!
+  totalEmployees: Float!
 }
 
 input SmeRequirementFilter {
@@ -24,7 +31,7 @@ type SmeRequirementPage {
 input SmeRequirementInput {
   startDate: Date!
   endDate: Date!
-  employees: Int!
+  employees: Float!
 }
 
 extend type Query {
@@ -36,6 +43,9 @@ extend type Query {
     sortOrder: String
     filter: SmeRequirementFilter
   ): SmeRequirementPage
+  monthlySmeRequirements(
+    projectId: Int!
+  ): [MonthlySmeRequirement!]
 }
 
 extend type Mutation {

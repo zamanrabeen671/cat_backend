@@ -5,7 +5,7 @@ module.exports = (sequelize, DataTypes) => {
     const SmeRequirement = sequelize.define('SmeRequirement', {
         startDate: DataTypes.DATE,
         endDate: DataTypes.DATE,
-        employees: DataTypes.INTEGER,
+        employees: DataTypes.FLOAT,
     });
 
     SmeRequirement.associate = function (models) {
