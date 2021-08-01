@@ -27,9 +27,9 @@ const getSmeRequirement = async (root, { id }) => {
     }
 };
 
-const getMonthlySmeRequirements = async (root, { projectId }) => {
+const getMonthlySmeRequirements = async (root, { projectId, months = 6 }) => {
     try {
-        const where_filter = createWhereFilter({ projectId });
+        // const where_filter = createWhereFilter({ projectId });
 
         // const monthlySmeRequirements = await models.SmeRequirement.findAndCountAll(
         //     paginate(
@@ -71,31 +71,43 @@ const getMonthlySmeRequirements = async (root, { projectId }) => {
         //     )
         // );
 
-        const monthlySmeRequirements = await models.SmeRequirement.findAll({
-            group: [
-                models.sequelize.col('project.id'),
-                models.sequelize.col('businessUnit.id'),
-                models.sequelize.fn('date_part', 'month', models.sequelize.col('SmeRequirement.createdAt'))
-            ],
-            attributes: [
-                [models.sequelize.fn('date_part', 'month', models.sequelize.col('SmeRequirement.createdAt')), "month"],
-                [models.sequelize.fn("SUM", models.sequelize.col('employees')), "totalEmployees"],
-            ],
-            include: [
-                {
-                    model: models.Project,
-                    as: "project",
-                    attributes: ["id", "name"]
-                },
-                {
-                    model: models.BusinessUnit,
-                    as: "businessUnit",
-                    attributes: ["id", "name"]
-                }
-            ],
-            where: where_filter,
-            raw: true
-        });
+        // const monthlySmeRequirements = await models.SmeRequirement.findAll({
+        //     group: [
+        //         models.sequelize.col('project.id'),
+        //         models.sequelize.col('businessUnit.id'),
+        //         models.sequelize.fn('date_part', 'month', models.sequelize.col('SmeRequirement.createdAt'))
+        //     ],
+        //     attributes: [
+        //         [models.sequelize.fn('date_part', 'month', models.sequelize.col('SmeRequirement.createdAt')), "month"],
+        //         [models.sequelize.fn("SUM", models.sequelize.col('employees')), "totalEmployees"],
+        //     ],
+        //     include: [
+        //         {
+        //             model: models.Project,
+        //             as: "project",
+        //             attributes: ["id", "name"]
+        //         },
+        //         {
+        //             model: models.BusinessUnit,
+        //             as: "businessUnit",
+        //             attributes: ["id", "name"]
+        //         }
+        //     ],
+        //     where: where_filter,
+        //     raw: true
+        // });
+
+        const project = await models.Project.findByPk(projectId)
+
+        const startDate = project.startDate;
+
+        const monthlySmeRequirements = await models.sequelize.query(
+            "with calendar as( select date :startDate + (n || ' months')::interval calendarDate from generate_series(0, :months) n) select \"BusinessUnits\".\"id\" as \"businessUnit.id\", \"BusinessUnits\".\"name\" as \"businessUnit.name\", date_trunc('month', calendarDate) \"reqMonth\", COALESCE(max(\"SmeRequirements\".\"employees\"), 0) as sme from calendar inner join \"SmeRequirements\" on (date_trunc('month', calendar.calendarDate) = date_trunc('month', \"SmeRequirements\".\"startDate\") or date_trunc('month', calendar.calendarDate) = date_trunc('month', \"SmeRequirements\".\"endDate\")) left join \"BusinessUnits\" on \"BusinessUnits\".\"id\"=\"SmeRequirements\".\"businessUnitId\" where \"SmeRequirements\".\"projectId\" = :projectId group by \"BusinessUnits\".\"id\", \"reqMonth\" order by \"BusinessUnits\".\"id\", \"reqMonth\";",
+            {
+                replacements: { projectId: 1, startDate, months, },
+                type: models.sequelize.QueryTypes.SELECT
+            }
+        );
 
         return monthlySmeRequirements.map(monthlySmeRequirement => ({
             businessUnitId: monthlySmeRequirement["businessUnit.id"],
@@ -103,8 +115,8 @@ const getMonthlySmeRequirements = async (root, { projectId }) => {
                 id: monthlySmeRequirement["businessUnit.id"],
                 name: monthlySmeRequirement["businessUnit.name"]
             },
-            month: monthlySmeRequirement.month,
-            totalEmployees: monthlySmeRequirement.totalEmployees,
+            reqMonth: monthlySmeRequirement.reqMonth,
+            sme: monthlySmeRequirement.sme,
 
         }));
     } catch (error) {
@@ -153,8 +165,6 @@ const getAllSmeRequirements = async (
 };
 
 const createSmeRequirements = async (root, { projectId, businessUnitId, smeRequirements }) => {
-    console.log({ projectId, businessUnitId, smeRequirements })
-
 
     const project = await models.Project.findByPk(projectId);
     if (!project) {

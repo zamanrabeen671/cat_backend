@@ -10,8 +10,8 @@ type SmeRequirement {
 type MonthlySmeRequirement {
   businessUnitId: Int!
   businessUnit: BusinessUnit!
-  month: Int!
-  totalEmployees: Float!
+  reqMonth: Date!
+  sme: Float!
 }
 
 input SmeRequirementFilter {
@@ -45,6 +45,8 @@ extend type Query {
   ): SmeRequirementPage
   monthlySmeRequirements(
     projectId: Int!
+    startDate: Date
+    months: Int
   ): [MonthlySmeRequirement!]
 }
 
