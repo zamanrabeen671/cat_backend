@@ -5,6 +5,8 @@ type SmeRequirement {
   startDate: Date!
   endDate: Date!
   employees: Float!
+  createdAt: Date!
+  updatedAt: Date
 }
 
 type MonthlySmeRequirement {
@@ -29,6 +31,7 @@ type SmeRequirementPage {
 }
 
 input SmeRequirementInput {
+  businessUnitId: Int!
   startDate: Date!
   endDate: Date!
   employees: Float!
@@ -53,12 +56,10 @@ extend type Query {
 extend type Mutation {
   createSmeRequirements(
     projectId: Int!
-    businessUnitId: Int!
     smeRequirements: [SmeRequirementInput!]!
   ): [SmeRequirement!]!
   updateSmeRequirements(
     projectId: Int!
-    businessUnitId: Int!
     smeRequirements: [SmeRequirementInput!]!
   ): [SmeRequirement!]!
   deleteSmeRequirement(id: Int): Void

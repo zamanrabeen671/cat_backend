@@ -164,26 +164,35 @@ const getAllSmeRequirements = async (
     }
 };
 
-const createSmeRequirements = async (root, { projectId, businessUnitId, smeRequirements }) => {
+const createSmeRequirements = async (root, { projectId, smeRequirements }) => {
 
     const project = await models.Project.findByPk(projectId);
     if (!project) {
         throw new UserInputError(`no record found for the projectId: ${projectId}`)
     }
 
-    const businessUnit = await models.BusinessUnit.findByPk(businessUnitId);
-    if (!businessUnit) {
-        throw new UserInputError(`no record found for the businessUnitId: ${businessUnitId}`)
+    if (!smeRequirements || (smeRequirements && smeRequirements.length === 0)) {
+        throw new UserInputError(`at least one SME requirement is required`)
     }
 
     try {
         const createdSmeRequirements = await models.sequelize.transaction(
             async (t) => {
+                const businessUnitIds = _.uniq(_.map(smeRequirements, 'businessUnitId'));
+                const businessUnits = await models.BusinessUnit.findAll({
+                    where: {
+                        id: businessUnitIds
+                    }
+                });
+
+                if (businessUnits.length < businessUnitIds.length) {
+                    throw new UserInputError(`some of the business units are invalid`)
+                }
 
                 const smeRequirementWithRelation = smeRequirements ?
                     smeRequirements.map(smeRequirement => ({
                         projectId,
-                        businessUnitId,
+                        businessUnitId: smeRequirement.businessUnitId,
                         startDate: smeRequirement.startDate,
                         endDate: smeRequirement.endDate,
                         employees: smeRequirement.employees
@@ -211,25 +220,34 @@ const createSmeRequirements = async (root, { projectId, businessUnitId, smeRequi
     }
 };
 
-const updateSmeRequirements = async (root, { projectId, businessUnitId, smeRequirements }) => {
+const updateSmeRequirements = async (root, { projectId, smeRequirements }) => {
     const project = await models.Project.findByPk(projectId);
     if (!project) {
         throw new UserInputError(`no record found for the projectId: ${projectId}`)
     }
 
-    const businessUnit = await models.BusinessUnit.findByPk(businessUnitId);
-    if (!businessUnit) {
-        throw new UserInputError(`no record found for the businessUnitId: ${businessUnitId}`)
+    if (!smeRequirements || (smeRequirements && smeRequirements.length === 0)) {
+        throw new UserInputError(`at least one SME requirement is required`)
     }
 
     // update the record if no error found
     try {
         const updatedSmeRequirements = await models.sequelize.transaction(
             async (t) => {
+                const businessUnitIds = _.uniq(_.map(smeRequirements, 'businessUnitId'));
+                const businessUnits = await models.BusinessUnit.findAll({
+                    where: {
+                        id: businessUnitIds
+                    }
+                });
+
+                if (businessUnits.length < businessUnitIds.length) {
+                    throw new UserInputError(`some of the business units are invalid`)
+                }
+
                 const currentSmeRequirements = await models.SmeRequirement.findAll({
                     where: {
                         projectId,
-                        businessUnitId
                     }
                 });
                 const currentSmeRequirementIds = _.map(currentSmeRequirements, 'id');
@@ -241,7 +259,7 @@ const updateSmeRequirements = async (root, { projectId, businessUnitId, smeRequi
                 const smeRequirementWithRelation = smeRequirements ?
                     smeRequirements.map(smeRequirement => ({
                         projectId,
-                        businessUnitId,
+                        businessUnitId: smeRequirement.businessUnitId,
                         startDate: smeRequirement.startDate,
                         endDate: smeRequirement.endDate,
                         employees: smeRequirement.employees
