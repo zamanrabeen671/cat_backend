@@ -33,6 +33,12 @@ const getProject = async (root, { id }) => {
                     model: models.ProjectForecast,
                     as: 'projectForecasts',
                     required: false,
+                    include: {
+                        model: models.BusinessUnit,
+                        as: 'businessUnit',
+                        required: false,
+
+                    }
                 }
             ]
         });
