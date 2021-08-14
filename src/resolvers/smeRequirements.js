@@ -102,12 +102,37 @@ const getMonthlySmeRequirements = async (root, { projectId, months = 6 }) => {
         const startDate = project.startDate;
 
         const monthlySmeRequirements = await models.sequelize.query(
-            "with calendar as( select date :startDate + (n || ' months')::interval calendarDate from generate_series(0, :months) n) select \"BusinessUnits\".\"id\" as \"businessUnit.id\", \"BusinessUnits\".\"name\" as \"businessUnit.name\", date_trunc('month', calendarDate) \"reqMonth\", COALESCE(max(\"SmeRequirements\".\"employees\"), 0) as sme from calendar inner join \"SmeRequirements\" on (date_trunc('month', calendar.calendarDate) = date_trunc('month', \"SmeRequirements\".\"startDate\") or date_trunc('month', calendar.calendarDate) = date_trunc('month', \"SmeRequirements\".\"endDate\")) left join \"BusinessUnits\" on \"BusinessUnits\".\"id\"=\"SmeRequirements\".\"businessUnitId\" where \"SmeRequirements\".\"projectId\" = :projectId group by \"BusinessUnits\".\"id\", \"reqMonth\" order by \"BusinessUnits\".\"id\", \"reqMonth\";",
+            "with calendar as( select date :startDate + (n || ' months')::interval calendarDate from generate_series(0, :months) n) \
+             select \
+                \"BusinessUnits\".\"id\" as \"businessUnit.id\", \
+                \"BusinessUnits\".\"name\" as \"businessUnit.name\", \
+                date_trunc('month', calendarDate) \"reqMonth\", \
+                COALESCE(max(\"SmeRequirements\".\"employees\"), 0) as sme \
+            from calendar inner join \"SmeRequirements\" \
+            on (date_trunc('month', calendar.calendarDate) = date_trunc('month', \"SmeRequirements\".\"startDate\") \
+            or date_trunc('month', calendar.calendarDate) = date_trunc('month', \"SmeRequirements\".\"endDate\")) \
+            left join \"BusinessUnits\" on \"BusinessUnits\".\"id\"=\"SmeRequirements\".\"businessUnitId\"  \
+            LEFT OUTER JOIN ( \"ProjectImpactedBu\" AS \"impactedBusinessUnits -> ProjectImpactedBu\" \
+                INNER JOIN \"BusinessUnits\" AS \"impactedBusinessUnits\" \
+                ON \"impactedBusinessUnits\".\"id\" = \"impactedBusinessUnits -> ProjectImpactedBu\".\"impactedBuId\" \
+            ) \
+            ON \"SmeRequirements\".\"projectId\" = \"impactedBusinessUnits -> ProjectImpactedBu\".\"projectId\" \
+            AND ( \"impactedBusinessUnits\".\"deletedAt\" IS NULL ) \
+            where \"SmeRequirements\".\"projectId\" = :projectId \
+            group by \"BusinessUnits\".\"id\", \"reqMonth\" \
+            order by \"BusinessUnits\".\"id\", \"reqMonth\";",
             {
-                replacements: { projectId: 1, startDate, months, },
+                replacements: { projectId: projectId, startDate, months, },
                 type: models.sequelize.QueryTypes.SELECT
             }
         );
+        // const monthlySmeRequirements = await models.sequelize.query(
+        //     "with calendar as( select date :startDate + (n || ' months')::interval calendarDate from generate_series(0, :months) n) select \"BusinessUnits\".\"id\" as \"businessUnit.id\", \"BusinessUnits\".\"name\" as \"businessUnit.name\", date_trunc('month', calendarDate) \"reqMonth\", COALESCE(max(\"SmeRequirements\".\"employees\"), 0) as sme from calendar inner join \"SmeRequirements\" on (date_trunc('month', calendar.calendarDate) = date_trunc('month', \"SmeRequirements\".\"startDate\") or date_trunc('month', calendar.calendarDate) = date_trunc('month', \"SmeRequirements\".\"endDate\")) left join \"BusinessUnits\" on \"BusinessUnits\".\"id\"=\"SmeRequirements\".\"businessUnitId\" where \"SmeRequirements\".\"projectId\" = :projectId group by \"BusinessUnits\".\"id\", \"reqMonth\" order by \"BusinessUnits\".\"id\", \"reqMonth\";",
+        //     {
+        //         replacements: { projectId: 1, startDate, months, },
+        //         type: models.sequelize.QueryTypes.SELECT
+        //     }
+        // );
 
         return monthlySmeRequirements.map(monthlySmeRequirement => ({
             businessUnitId: monthlySmeRequirement["businessUnit.id"],
