@@ -12,7 +12,9 @@ module.exports = (sequelize, DataTypes) => {
     ProjectForecast.associate = function (models) {
 
         models.ProjectForecast.belongsTo(models.Project, { as: 'project', foreignKey: 'projectId' });
+        models.ProjectForecast.belongsTo(models.BusinessUnit, { as: 'businessUnit', foreignKey: 'businessUnitId' });
         models.Project.hasMany(models.ProjectForecast, { as: 'projectForecasts', foreignKey: 'projectId' });
+        models.BusinessUnit.hasMany(models.ProjectForecast, { as: 'businessUnits', foreignKey: 'businessUnitId' });
 
     }
 

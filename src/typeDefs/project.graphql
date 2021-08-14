@@ -9,6 +9,7 @@ type Project {
   status: Boolean!
   businessUnitId: Int!
   businessUnit: BusinessUnit!
+  impactedBusinessUnits: [BusinessUnit!]
   changeLeaderId: Int!
   changeLeader: User!
   projectPhases: [ProjectPhase!]
@@ -61,6 +62,7 @@ input ProjectForecastInput {
   endDate: Date!
   risk: Risk!
   week: Int!
+  businessUnitId: Int!
 }
 
 extend type Query {
@@ -83,6 +85,7 @@ extend type Mutation {
     startDate: Date!
     endDate: Date!
     businessUnitId: Int!
+    impactedBusinessUnits: [Int!]
     changeLeaderId: Int!
     projectPhases: [ProjectPhaseInput!]
     projectForecasts: [ProjectForecastInput!]
@@ -98,6 +101,7 @@ extend type Mutation {
     endDate: Date!
     status: Boolean!
     businessUnitId: Int!
+    impactedBusinessUnits: [Int!]
     changeLeaderId: Int!
     projectPhases: [ProjectPhaseInput!]
     projectForecasts: [ProjectForecastInput!]

@@ -15,6 +15,11 @@ const getProject = async (root, { id }) => {
                     required: false,
                 },
                 {
+                    model: models.BusinessUnit,
+                    as: 'impactedBusinessUnits',
+                    required: false,
+                },
+                {
                     model: models.User,
                     as: 'changeLeader',
                     required: false,
@@ -42,7 +47,7 @@ const getProject = async (root, { id }) => {
 const getAllProjects = async (root, { page = 1, perPage = 10, sortField = "id", sortOrder = "DESC", filter }) => {
     const default_search_fields = ["name"];
     const where_filter = createWhereFilter(filter, default_search_fields);
-    
+
     try {
         const projects = await models.Project.findAndCountAll(
             paginate(
@@ -70,7 +75,7 @@ const getAllProjects = async (root, { page = 1, perPage = 10, sortField = "id", 
 }
 
 
-const createProject = async (root, { name, businessUnitId, projectSponsor, businessOwner, projectDriver, startDate, endDate, changeLeaderId, status = true, projectPhases, projectForecasts }) => {
+const createProject = async (root, { name, businessUnitId, impactedBusinessUnits, projectSponsor, businessOwner, projectDriver, startDate, endDate, changeLeaderId, status = true, projectPhases, projectForecasts }) => {
     try {
         const createdProject = await models.sequelize.transaction(async (t) => {
 
@@ -85,6 +90,9 @@ const createProject = async (root, { name, businessUnitId, projectSponsor, busin
                 status,
                 changeLeaderId,
             }, { transaction: t });
+
+            if (impactedBusinessUnits)
+                await project.setImpactedBusinessUnits(impactedBusinessUnits, { transaction: t });
 
             const projectPhasesWithRelation = projectPhases ? projectPhases.map(projectPhase => ({
                 projectId: project.id,
@@ -107,6 +115,7 @@ const createProject = async (root, { name, businessUnitId, projectSponsor, busin
 
                     projectForecastsWithRelation[i] = {
                         projectId: project.id,
+                        businessUnitId: projectForecasts[i].businessUnitId,
                         week: i + 1,
                         startDate: weeks[i].startDate,
                         endDate: weeks[i].endDate,
@@ -138,7 +147,7 @@ const createProject = async (root, { name, businessUnitId, projectSponsor, busin
     }
 }
 
-const updateProject = async (root, { id, name, businessUnitId, projectSponsor, businessOwner, projectDriver, startDate, endDate, status = true, changeLeaderId, projectPhases, projectForecasts }) => {
+const updateProject = async (root, { id, name, businessUnitId, impactedBusinessUnits, projectSponsor, businessOwner, projectDriver, startDate, endDate, status = true, changeLeaderId, projectPhases, projectForecasts }) => {
 
     // validate existence of record for the provided ID
     const project = await models.Project.findByPk(id);
@@ -171,6 +180,9 @@ const updateProject = async (root, { id, name, businessUnitId, projectSponsor, b
             );
             const project = await getProject(null, { id: id });
 
+            if (impactedBusinessUnits)
+                await project.setImpactedBusinessUnits(impactedBusinessUnits, { transaction: t });
+
             const projectPhaseIds = _.map(project.projectPhases, 'id');
             const projectForecastIds = _.map(project.projectForecasts, 'id');
 
@@ -190,6 +202,7 @@ const updateProject = async (root, { id, name, businessUnitId, projectSponsor, b
 
             const projectForecastsWithRelation = projectForecasts ? projectForecasts.map(projectForecast => ({
                 projectId: project.id,
+                businessUnitId: projectForecast.businessUnitId,
                 name: projectForecast.name,
                 week: projectForecast.week,
                 startDate: projectForecast.startDate,
