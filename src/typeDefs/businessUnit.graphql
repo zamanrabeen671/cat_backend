@@ -8,6 +8,17 @@ type BusinessUnit {
   parentBusinessUnitId: Int
   parentBusinessUnit: BusinessUnit
 }
+
+type BusinessUnitWithForecast {
+  id: Int!
+  name: String
+  geography: String
+  fte: Int
+  description: String
+  status: Boolean
+  forecasts: [ProjectForecast!]
+}
+
 input BusinessUnitFilter {
   q: String
   id: Int

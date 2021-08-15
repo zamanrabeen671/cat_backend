@@ -16,6 +16,20 @@ type Project {
   projectForecasts: [ProjectForecast!]
 }
 
+type ProjectHeatMap {
+  id: Int!
+  name: String!
+  projectSponsor: String!
+  businessOwner: String!
+  projectDriver: String!
+  startDate: Date!
+  endDate: Date!
+  status: Boolean!
+  businessUnitId: Int!
+  businessUnit: BusinessUnitWithForecast!
+  impactedBusinessUnits: [BusinessUnitWithForecast!]
+}
+
 type ProjectMinimal {
   id: Int!
   name: String!
@@ -74,6 +88,7 @@ extend type Query {
     sortOrder: String
     filter: ProjectFilter
   ): ProjectPage
+  projectHeatMap(id: Int!): ProjectHeatMap
 }
 
 extend type Mutation {

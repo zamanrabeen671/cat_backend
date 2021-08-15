@@ -4,6 +4,7 @@ import { paginate, paginateResults, startEndDatesOfWeeks, createWhereFilter } fr
 import _ from 'lodash';
 import moment from 'moment';
 import { ApolloError, UserInputError } from "apollo-server";
+import { Op } from "sequelize";
 
 const getProject = async (root, { id }) => {
     try {
@@ -45,6 +46,58 @@ const getProject = async (root, { id }) => {
 
         return project;
     } catch (error) {
+        console.log(error);
+        throw new Error(error.message)
+    }
+}
+
+const getProjectHeatMap = async (root, { id }) => {
+    try {
+        const project = await models.Project.findByPk(id);
+        if (!project) {
+            throw new UserInputError(`no record found for the id: ${id}`)
+        }
+        const projectWithForecasts = await models.Project.findByPk(id, {
+            include: [
+                {
+                    model: models.BusinessUnit,
+                    as: 'businessUnit',
+                    required: false,
+                    include: {
+                        model: models.ProjectForecast,
+                        as: 'forecasts',
+                        required: false,
+                        where: {
+                            projectId: { [Op.col]: "Project.id" },
+                        }
+                    },
+                },
+                {
+                    model: models.BusinessUnit,
+                    as: 'impactedBusinessUnits',
+                    required: false,
+                    include: {
+                        model: models.ProjectForecast,
+                        as: 'forecasts',
+                        required: false,
+                        where: {
+                            projectId: { [Op.col]: "Project.id" },
+                        }
+                    },
+                },
+            ],
+            order: [
+                [{ model: models.BusinessUnit, as: 'businessUnit' }, { model: models.ProjectForecast, as: 'forecasts' }, 'startDate', 'ASC'],
+                [{ model: models.BusinessUnit, as: 'impactedBusinessUnits' }, { model: models.ProjectForecast, as: 'forecasts' }, 'startDate', 'ASC'],
+            ],
+            distinct: true,
+        });
+
+        return projectWithForecasts;
+    } catch (error) {
+        if (error.name === "UserInputError")
+            throw new UserInputError(error.message)
+
         console.log(error);
         throw new Error(error.message)
     }
@@ -252,6 +305,7 @@ export default {
     Query: {
         project: getProject,
         allProjects: getAllProjects,
+        projectHeatMap: getProjectHeatMap,
     },
     Mutation: {
         createProject: createProject,
