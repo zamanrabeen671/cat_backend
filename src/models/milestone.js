@@ -13,7 +13,7 @@ module.exports = (sequelize, DataTypes) => {
 
     Milestone.associate = function (models) {
         models.Milestone.belongsTo(models.Project, { as: 'project', foreignKey: 'projectId' })
-        models.MasterData.hasMany(models.MasterDataValue, { as: 'milestones', foreignKey: 'projectId' })
+        models.Project.hasMany(models.Milestone, { as: 'milestones', foreignKey: 'projectId' })
     }
 
     return Milestone;
