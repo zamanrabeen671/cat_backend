@@ -23,6 +23,13 @@ input MilestoneFilter {
   projectId: Int
 }
 
+input MilestoneInput {
+  name: String!
+  projectPhase: String!
+  startDate: Date!
+  endDate: Date!
+}
+
 extend type Query {
   milestone(id: Int!): Milestone
   allMilestones(
@@ -42,6 +49,10 @@ extend type Mutation {
     endDate: Date!
     projectId: Int!
   ): Milestone!
+  createMilestones(
+    projectId: Int!
+    milestones: [MilestoneInput!]!
+  ): [Milestone!]!
   updateMilestone(
     id: Int!
     name: String!
@@ -50,5 +61,9 @@ extend type Mutation {
     endDate: Date!
     projectId: Int!
   ): Milestone!
+  updateMilestones(
+    projectId: Int!
+    milestones: [MilestoneInput!]!
+  ): [Milestone!]!
   deleteMilestone(id: Int): Void
 }
