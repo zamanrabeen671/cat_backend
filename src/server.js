@@ -17,6 +17,7 @@ import {
     assessmentSectionResolver,
     assessmentValueResolver,
     smeRequirementsResolver,
+    milestoneResolver,
 } from "./resolvers";
 import { AuthenticationError } from "apollo-server";
 
@@ -59,7 +60,7 @@ const context = async ({ req }) => {
 
 const server = new ApolloServer({
     typeDefs: [baseTypeDefs, ...typeDefs],
-    resolvers: _.merge({}, baseResolver, userResolver, roleResolver, permissionResolver, businessUnitResolver, userLoginActivityResolver, masterDataResolver, projectResolver, changeAssessmentResolver, assessmentSectionResolver, assessmentValueResolver, smeRequirementsResolver,),
+    resolvers: _.merge({}, baseResolver, userResolver, roleResolver, permissionResolver, businessUnitResolver, userLoginActivityResolver, masterDataResolver, projectResolver, changeAssessmentResolver, assessmentSectionResolver, assessmentValueResolver, smeRequirementsResolver, milestoneResolver),
     context,
     introspection: true,
     playground: true,

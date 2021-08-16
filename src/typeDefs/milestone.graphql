@@ -1,0 +1,54 @@
+type Milestone {
+  id: Int!
+  name: String!
+  projectPhase: String!
+  startDate: Date!
+  endDate: Date!
+  projectId: Int!
+  project: Project
+}
+
+type MilestonePage {
+  items: [Milestone]
+  totalCount: Int
+}
+
+input MilestoneFilter {
+  q: String
+  id: Int
+  name: String
+  projectPhase: String
+  startDate: Date
+  endDate: Date
+  projectId: Int
+}
+
+extend type Query {
+  milestone(id: Int!): Milestone
+  allMilestones(
+    page: Int
+    perPage: Int
+    sortField: String
+    sortOrder: String
+    filter: MilestoneFilter
+  ): MilestonePage
+}
+
+extend type Mutation {
+  createMilestone(
+    name: String!
+    projectPhase: String!
+    startDate: Date!
+    endDate: Date!
+    projectId: Int!
+  ): Milestone!
+  updateMilestone(
+    id: Int!
+    name: String!
+    projectPhase: String!
+    startDate: Date!
+    endDate: Date!
+    projectId: Int!
+  ): Milestone!
+  deleteMilestone(id: Int): Void
+}

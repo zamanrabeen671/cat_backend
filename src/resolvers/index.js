@@ -10,6 +10,7 @@ import changeAssessmentResolver from "./changeAssessment";
 import assessmentSectionResolver from "./assessmentSection";
 import assessmentValueResolver from "./assessmentValue";
 import smeRequirementsResolver from "./smeRequirements";
+import milestoneResolver from "./mileStone";
 
 export {
     baseResolver,
@@ -24,4 +25,5 @@ export {
     assessmentSectionResolver,
     assessmentValueResolver,
     smeRequirementsResolver,
+    milestoneResolver,
 };
