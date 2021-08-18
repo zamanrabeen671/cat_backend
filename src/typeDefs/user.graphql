@@ -81,4 +81,8 @@ extend type Mutation {
         businessUnitId: Int
         roles: [Int!]
     ): User!
+    changePassword(
+        oldPassword: String!
+        newPassword: String!
+    ): AuthPayload!
 }

@@ -311,6 +311,41 @@ const login = async (_, { email, password }) => {
     }
 }
 
+const changePassword = async (_, { oldPassword, newPassword }, { user }) => {
+    
+    try {
+        const isValidOldPassword = await bcrypt.compare(oldPassword, user.password);
+        if (!isValidOldPassword) throw new UserInputError("Incorrect old password");
+
+        if (oldPassword === newPassword) throw new UserInputError("old and new password is same");
+
+        const hashedNewPassword = await bcrypt.hash(newPassword, 10);
+
+        await models.sequelize.transaction(async (tx) => {
+            await models.User.update({
+                password: hashedNewPassword,
+            }, {
+                transaction: tx,
+                where: { id: user.id },
+                returning: true,
+                plain: true
+            });
+
+            return user;
+        })
+
+        // get the auth payload
+        const auth = await login(null, { email: user.email, password: newPassword }, { user })
+
+        return auth;
+    } catch (error) {
+        if (error.name === "UserInputError")
+            throw new UserInputError(error.message)
+        console.log(error)
+        throw new Error(error.message)
+    }
+}
+
 const assignRole = async (root, { userId, roleId }) => {
     const toBeAssignedUser = await models.User.findByPk(userId);
     if (!toBeAssignedUser) {
@@ -350,6 +385,7 @@ export default {
         createUser,
         updateUser,
         login,
+        changePassword,
         assignRole
     }
 
