@@ -252,7 +252,7 @@ const createProject = async (root, { name, businessUnitId, impactedBusinessUnits
 
             if (projectForecasts) {
                 let projectForecastsWithRelation = [];
-                for (let i = 0; i < weeks.length; i++) {
+                for (let i = 0; i < projectForecasts.length; i++) {
                     if (!projectForecasts[i].risk) {
                         throw new UserInputError(`project forecast details not found for the week: ${i + 1}`)
                     }
@@ -260,9 +260,9 @@ const createProject = async (root, { name, businessUnitId, impactedBusinessUnits
                     projectForecastsWithRelation[i] = {
                         projectId: project.id,
                         businessUnitId: projectForecasts[i].businessUnitId,
-                        week: i + 1,
-                        startDate: weeks[i].startDate,
-                        endDate: weeks[i].endDate,
+                        week: projectForecasts[i].week,
+                        startDate: projectForecasts[i].startDate,
+                        endDate: projectForecasts[i].endDate,
                         risk: projectForecasts[i].risk,
                     }
                 }
