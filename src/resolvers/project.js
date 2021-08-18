@@ -142,6 +142,52 @@ const getProjectForecastsByBu = async (root, { startDate, endDate }) => {
     }
 }
 
+const getProjectForecastsByProjectDriver = async (root, { startDate, endDate }) => {
+    try {
+        const projectWithForecasts = await models.ProjectForecast.findAll({
+            attributes: [
+                [models.sequelize.fn('sum', models.sequelize.literal(`CASE WHEN "ProjectForecast"."risk" = 'H' THEN 1 ELSE 0 END`)), 'high_risk'],
+                [models.sequelize.fn('sum', models.sequelize.literal(`CASE WHEN "ProjectForecast"."risk" = 'L' THEN 1 ELSE 0 END`)), 'medium_risk'],
+                [models.sequelize.fn('sum', models.sequelize.literal(`CASE WHEN "ProjectForecast"."risk" = 'M' THEN 1 ELSE 0 END`)), 'low_risk'],
+            ],
+            include: [
+                {
+                    model: models.Project,
+                    as: "project",
+                    attributes: ["projectDriver"],
+                    include: []
+                }
+            ],
+            group: ['project.projectDriver'],
+            where: {
+                startDate: {
+                    [Op.gte]: startDate,
+                },
+                endDate: {
+                    [Op.lte]: endDate,
+                },
+            },
+            raw: true,
+            nest: true,
+        });
+
+        const transformedForecasts = projectWithForecasts.map(projectWithForecast => ({
+            high_risk: projectWithForecast.high_risk,
+            medium_risk: projectWithForecast.medium_risk,
+            low_risk: projectWithForecast.low_risk,
+            projectDriver: projectWithForecast.project.projectDriver,
+        }))
+
+        return transformedForecasts;
+    } catch (error) {
+        if (error.name === "UserInputError")
+            throw new UserInputError(error.message)
+
+        console.log(error);
+        throw new Error(error.message)
+    }
+}
+
 const getAllProjects = async (root, { page = 1, perPage = 10, sortField = "id", sortOrder = "DESC", filter }) => {
     const default_search_fields = ["name"];
     const where_filter = createWhereFilter(filter, default_search_fields);
@@ -346,6 +392,7 @@ export default {
         allProjects: getAllProjects,
         projectHeatMap: getProjectHeatMap,
         projectForecastsByBu: getProjectForecastsByBu,
+        projectForecastsByProjectDriver: getProjectForecastsByProjectDriver,
     },
     Mutation: {
         createProject: createProject,

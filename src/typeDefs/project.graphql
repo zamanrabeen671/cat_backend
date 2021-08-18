@@ -93,6 +93,10 @@ extend type Query {
     startDate: Date!
     endDate: Date!
   ): [BuWiseProjectForecast!]!
+  projectForecastsByProjectDriver(
+    startDate: Date!
+    endDate: Date!
+  ): [ProjectDriverWiseProjectForecast!]!
 }
 
 extend type Mutation {

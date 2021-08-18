@@ -15,3 +15,10 @@ type BuWiseProjectForecast {
     businessUnit: BusinessUnit
     businessUnitId: Int!
 }
+
+type ProjectDriverWiseProjectForecast {
+    high_risk: Int!
+    medium_risk: Int!
+    low_risk: Int!
+    projectDriver: String!
+}
