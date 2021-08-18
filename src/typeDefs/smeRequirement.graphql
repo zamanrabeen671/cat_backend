@@ -47,7 +47,7 @@ extend type Query {
     filter: SmeRequirementFilter
   ): SmeRequirementPage
   monthlySmeRequirements(
-    projectId: Int!
+    projectId: Int
     startDate: Date
     months: Int
   ): [MonthlySmeRequirement!]

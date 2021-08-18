@@ -13,4 +13,5 @@ type BuWiseProjectForecast {
     medium_risk: Int!
     low_risk: Int!
     businessUnit: BusinessUnit
+    businessUnitId: Int!
 }

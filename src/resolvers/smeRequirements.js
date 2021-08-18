@@ -27,7 +27,7 @@ const getSmeRequirement = async (root, { id }) => {
     }
 };
 
-const getMonthlySmeRequirements = async (root, { projectId, months = 6 }) => {
+const getMonthlySmeRequirements = async (root, { startDate, projectId, months = 6 }) => {
     try {
         // const where_filter = createWhereFilter({ projectId });
 
@@ -97,9 +97,27 @@ const getMonthlySmeRequirements = async (root, { projectId, months = 6 }) => {
         //     raw: true
         // });
 
-        const project = await models.Project.findByPk(projectId)
+        const project = await models.Project.findByPk(projectId);
+        if (projectId && !project) {
+            throw new UserInputError(`no record found for the projectId: ${id}`)
+        }
 
-        const startDate = project.startDate;
+        if (!projectId && !startDate) {
+            throw new UserInputError(`either projectId or startDate is required`)
+        }
+
+        let whereStatement = "";
+        const filters = { months };
+
+        if (projectId) {
+            whereStatement = "where \"SmeRequirements\".\"projectId\" = :projectId ";
+            filters.projectId = projectId
+
+            const project = await models.Project.findByPk(projectId);
+            filters.startDate = project.startDate;
+        } else {
+            filters.startDate = startDate;
+        }
 
         const monthlySmeRequirements = await models.sequelize.query(
             "with calendar as( select date :startDate + (n || ' months')::interval calendarDate from generate_series(0, :months) n) \
@@ -117,12 +135,11 @@ const getMonthlySmeRequirements = async (root, { projectId, months = 6 }) => {
                 ON \"impactedBusinessUnits\".\"id\" = \"impactedBusinessUnits -> ProjectImpactedBu\".\"impactedBuId\" \
             ) \
             ON \"SmeRequirements\".\"projectId\" = \"impactedBusinessUnits -> ProjectImpactedBu\".\"projectId\" \
-            AND ( \"impactedBusinessUnits\".\"deletedAt\" IS NULL ) \
-            where \"SmeRequirements\".\"projectId\" = :projectId \
-            group by \"BusinessUnits\".\"id\", \"reqMonth\" \
+            AND ( \"impactedBusinessUnits\".\"deletedAt\" IS NULL ) " + whereStatement +
+            "group by \"BusinessUnits\".\"id\", \"reqMonth\" \
             order by \"BusinessUnits\".\"id\", \"reqMonth\";",
             {
-                replacements: { projectId: projectId, startDate, months, },
+                replacements: filters,
                 type: models.sequelize.QueryTypes.SELECT
             }
         );
