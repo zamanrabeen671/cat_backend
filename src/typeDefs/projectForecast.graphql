@@ -7,3 +7,10 @@ type ProjectForecast {
     businessUnit: BusinessUnit
     businessUnitId: Int!
 }
+
+type BuWiseProjectForecast {
+    high_risk: Int!
+    medium_risk: Int!
+    low_risk: Int!
+    businessUnit: BusinessUnit
+}

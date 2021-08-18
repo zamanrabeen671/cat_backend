@@ -89,6 +89,10 @@ extend type Query {
     filter: ProjectFilter
   ): ProjectPage
   projectHeatMap(id: Int!): ProjectHeatMap
+  projectForecastsByBu(
+    startDate: Date!
+    endDate: Date!
+  ): [BuWiseProjectForecast!]!
 }
 
 extend type Mutation {

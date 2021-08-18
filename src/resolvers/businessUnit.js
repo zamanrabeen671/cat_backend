@@ -26,6 +26,7 @@ export default {
                 const businessUnits = await models.BusinessUnit.findAndCountAll(
                     paginate({
                         where: where_filter, // conditions
+                        distinct: true,
                         include: [
                             {
                                 model: models.BusinessUnit,
