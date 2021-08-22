@@ -191,6 +191,13 @@ const getProjectForecastsByProjectDriver = async (root, { startDate, endDate }) 
 const getAllProjects = async (root, { page = 1, perPage = 10, sortField = "id", sortOrder = "DESC", filter }) => {
     const default_search_fields = ["name"];
     const where_filter = createWhereFilter(filter, default_search_fields);
+    if (filter && filter.endDate__gte) {
+        where_filter.endDate = {
+            [Op.gte]: filter.endDate__gte,
+        }
+
+        delete where_filter.endDate__gte;
+    }
 
     try {
         const projects = await models.Project.findAndCountAll(

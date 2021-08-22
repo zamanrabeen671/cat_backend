@@ -58,6 +58,7 @@ input ProjectFilter {
   projectDriver: String
   startDate: Date
   endDate: Date
+  endDate__gte: Date
   status: Boolean
   businessUnitId: Int
   changeLeaderId: Int
