@@ -120,7 +120,7 @@ const getMonthlySmeRequirements = async (root, { startDate, projectId, months = 
         }
 
         const monthlySmeRequirements = await models.sequelize.query(
-            "with calendar as( select date :startDate + (n || ' months')::interval calendarDate from generate_series(0, :months) n) \
+            "with calendar as( select date :startDate + (n || ' months')::interval calendarDate from generate_series(0, (:months-1)) n) \
              select \
                 \"BusinessUnits\".\"id\" as \"businessUnit.id\", \
                 \"BusinessUnits\".\"name\" as \"businessUnit.name\", \
@@ -137,7 +137,7 @@ const getMonthlySmeRequirements = async (root, { startDate, projectId, months = 
             ON \"SmeRequirements\".\"projectId\" = \"impactedBusinessUnits -> ProjectImpactedBu\".\"projectId\" \
             AND ( \"impactedBusinessUnits\".\"deletedAt\" IS NULL ) " + whereStatement +
             "group by \"BusinessUnits\".\"id\", \"reqMonth\" \
-            order by \"BusinessUnits\".\"id\", \"reqMonth\";",
+            order by \"reqMonth\", \"BusinessUnits\".\"id\";",
             {
                 replacements: filters,
                 type: models.sequelize.QueryTypes.SELECT
