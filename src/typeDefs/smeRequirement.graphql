@@ -2,6 +2,7 @@ type SmeRequirement {
   id: Int!
   projectId: Int!
   businessUnitId: Int!
+  businessUnit: BusinessUnit
   startDate: Date!
   endDate: Date!
   employees: Float!
