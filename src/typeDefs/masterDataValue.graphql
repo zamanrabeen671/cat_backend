@@ -15,11 +15,12 @@ input MasterDataValueFilter {
     id: Int
     name: String
     description: String
+    masterDataId: Int
 }
 
 extend type Query {
-    MasterDataValue(id: Int!): MasterDataValue
-    allMasterDataValue(
+    masterDataValue(id: Int!): MasterDataValue
+    allMasterDataValues(
         page: Int
         perPage: Int
         sortField: String

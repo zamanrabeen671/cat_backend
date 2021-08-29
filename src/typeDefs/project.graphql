@@ -49,6 +49,11 @@ type ProjectPage {
   totalCount: Int
 }
 
+type ProjectsHeatMapPage {
+  items: [ProjectHeatMap]
+  totalCount: Int
+}
+
 input ProjectFilter {
   q: String
   id: Int
@@ -61,6 +66,7 @@ input ProjectFilter {
   endDate__gte: Date
   status: Boolean
   businessUnitId: Int
+  impactedBusinessUnitIds: [Int!]
   changeLeaderId: Int
   projectPhases: [Int!]
   projectForecasts: [Int!]
@@ -89,6 +95,13 @@ extend type Query {
     sortOrder: String
     filter: ProjectFilter
   ): ProjectPage
+  allProjectsHeatMap(
+    page: Int
+    perPage: Int
+    sortField: String
+    sortOrder: String
+    filter: ProjectFilter
+  ): ProjectsHeatMapPage
   projectHeatMap(id: Int!): ProjectHeatMap
   projectForecastsByBu(
     startDate: Date!

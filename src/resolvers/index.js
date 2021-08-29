@@ -5,6 +5,7 @@ import permissionResolver from "./permission";
 import businessUnitResolver from "./businessUnit";
 import userLoginActivityResolver from "./userLoginActivity";
 import masterDataResolver from "./masterData";
+import masterDataValueResolver from "./masterDataValue";
 import projectResolver from "./project";
 import changeAssessmentResolver from "./changeAssessment";
 import assessmentSectionResolver from "./assessmentSection";
@@ -20,6 +21,7 @@ export {
     businessUnitResolver,
     userLoginActivityResolver,
     masterDataResolver,
+    masterDataValueResolver,
     projectResolver,
     changeAssessmentResolver,
     assessmentSectionResolver,

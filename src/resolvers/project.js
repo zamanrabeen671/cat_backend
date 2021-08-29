@@ -225,6 +225,78 @@ const getAllProjects = async (root, { page = 1, perPage = 10, sortField = "id", 
     }
 }
 
+const getAllProjectsHeatMap = async (root, { page = 1, perPage = 10, sortField = "startDate", sortOrder = "ASC", filter }) => {
+    const default_search_fields = ["name"];
+    const where_filter = createWhereFilter(filter, default_search_fields);
+    const impacted_bu_where_filter = {};
+    if (filter && filter.endDate__gte) {
+        where_filter.endDate = {
+            [Op.gte]: filter.endDate__gte,
+        }
+
+        delete where_filter.endDate__gte;
+    }
+
+    if (filter && filter.businessUnitId) {
+        impacted_bu_where_filter.id = {
+            [Op.or]: filter.businessUnitId,
+        }
+
+        // delete where_filter.impactedBusinessUnitIds;
+    }
+
+    const offset = ((page - 1) * perPage);
+    const limit = perPage;
+
+    try {
+        const projects = await models.Project.findAndCountAll(
+            {
+                where: where_filter,
+                include: [
+                    {
+                        model: models.BusinessUnit,
+                        as: 'businessUnit',
+                        required: false,
+                        include: {
+                            model: models.ProjectForecast,
+                            as: 'forecasts',
+                            required: false,
+                            where: {
+                                projectId: { [Op.col]: "Project.id" },
+                            }
+                        },
+                    },
+                    {
+                        model: models.BusinessUnit,
+                        as: 'impactedBusinessUnits',
+                        required: true,
+                        // where: impacted_bu_where_filter,
+                        include: {
+                            model: models.ProjectForecast,
+                            as: 'forecasts',
+                            required: false,
+                            where: {
+                                projectId: { [Op.col]: "Project.id" },
+                            }
+                        },
+                    },
+                ],
+                order: [
+                    [{ model: models.BusinessUnit, as: 'businessUnit' }, { model: models.ProjectForecast, as: 'forecasts' }, sortField, sortOrder],
+                    [{ model: models.BusinessUnit, as: 'impactedBusinessUnits' }, { model: models.ProjectForecast, as: 'forecasts' }, sortField, sortOrder],
+                ],
+                distinct: true,
+                offset,
+                limit,
+            },
+        );
+
+        return paginateResults(projects.rows, projects.count);
+    } catch (error) {
+        console.log(error);
+        throw new Error(error.message)
+    }
+}
 
 const createProject = async (root, { name, businessUnitId, impactedBusinessUnits, projectSponsor, businessOwner, projectDriver, startDate, endDate, changeLeaderId, status = true, projectPhases, projectForecasts }) => {
     try {
@@ -397,6 +469,7 @@ export default {
     Query: {
         project: getProject,
         allProjects: getAllProjects,
+        allProjectsHeatMap: getAllProjectsHeatMap,
         projectHeatMap: getProjectHeatMap,
         projectForecastsByBu: getProjectForecastsByBu,
         projectForecastsByProjectDriver: getProjectForecastsByProjectDriver,
