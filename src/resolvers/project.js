@@ -1,6 +1,6 @@
 require('dotenv').config()
 const models = require('../models')
-import { paginate, paginateResults, startEndDatesOfWeeks, createWhereFilter } from "../utils/common";
+import { paginate, paginateResults, startEndDatesOfWeeks, createWhereFilter, getClientId } from "../utils/common";
 import _ from 'lodash';
 import moment from 'moment';
 import { ApolloError, UserInputError } from "apollo-server";
@@ -188,7 +188,7 @@ const getProjectForecastsByProjectDriver = async (root, { startDate, endDate }) 
     }
 }
 
-const getAllProjects = async (root, { page = 1, perPage = 10, sortField = "id", sortOrder = "DESC", filter }) => {
+const getAllProjects = async (root, { page = 1, perPage = 10, sortField = "id", sortOrder = "DESC", filter }, {user}) => {
     const default_search_fields = ["name"];
     const where_filter = createWhereFilter(filter, default_search_fields);
     if (filter && filter.endDate__gte) {
@@ -198,6 +198,8 @@ const getAllProjects = async (root, { page = 1, perPage = 10, sortField = "id", 
 
         delete where_filter.endDate__gte;
     }
+
+    where_filter.clientId = getClientId(user);
 
     try {
         const projects = await models.Project.findAndCountAll(
@@ -298,8 +300,9 @@ const getAllProjectsHeatMap = async (root, { page = 1, perPage = 10, sortField =
     }
 }
 
-const createProject = async (root, { name, businessUnitId, impactedBusinessUnits, projectSponsor, businessOwner, projectDriver, startDate, endDate, changeLeaderId, status = true, projectPhases, projectForecasts }) => {
+const createProject = async (root, { name, businessUnitId, impactedBusinessUnits, projectSponsor, businessOwner, projectDriver, startDate, endDate, changeLeaderId, status = true, projectPhases, projectForecasts }, { user }) => {
     try {
+        const loggedInUser = user;
         const createdProject = await models.sequelize.transaction(async (t) => {
 
             const project = await models.Project.create({
@@ -312,6 +315,7 @@ const createProject = async (root, { name, businessUnitId, impactedBusinessUnits
                 endDate,
                 status,
                 changeLeaderId,
+                clientId: getClientId(loggedInUser),
             }, { transaction: t });
 
             if (impactedBusinessUnits)

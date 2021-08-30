@@ -9,7 +9,6 @@ import {
 import _ from "lodash";
 import { ValidationError as SequelizeValidationError, Op } from "sequelize";
 
-
 // const me = async (_, args, { user }) => {
 //     console.log("models.User.findByPk(user.id)", models.User.findByPk(user.id));
 //     if (!user) throw new Error('You are not authenticated')
@@ -120,7 +119,8 @@ const checkRole = (roles, role_name) => {
 }
 
 const createUser = async (root, { surname, firstName, fullName, email, companyName, location, industry, isManagedService, customerAdminName, description, status = true, businessUnitId, roles }, { user }) => {
-    if (!user.isSuperAdmin && !user.isCustomerAdmin) {
+    const loggedInUser = user;
+    if (!loggedInUser.isSuperAdmin && !loggedInUser.isCustomerAdmin) {
         throw new ForbiddenError("You are not allowed to create user")
     }
 
@@ -129,8 +129,8 @@ const createUser = async (root, { surname, firstName, fullName, email, companyNa
     }
 
     const userType = {
-        isCustomerAmin: user.isSuperAdmin ? true : false,
-        roles: user.isSuperAdmin ? null : roles,
+        isCustomerAmin: loggedInUser.isSuperAdmin ? true : false,
+        roles: loggedInUser.isSuperAdmin ? null : roles,
     }
 
     // if (user.isSuperAdmin) {
@@ -163,7 +163,8 @@ const createUser = async (root, { surname, firstName, fullName, email, companyNa
                 password: hashedPassword,
                 isSuperAdmin: false,
                 isCustomerAdmin: userType.isCustomerAmin,
-                businessUnitId
+                businessUnitId,
+                customerAdminId: loggedInUser.isCustomerAdmin ? loggedInUser.id : null, // add customer id (user.id) only if the user is created by customer
             }, { transaction: t });
 
             if (userType.roles)
@@ -312,7 +313,7 @@ const login = async (_, { email, password }) => {
 }
 
 const changePassword = async (_, { oldPassword, newPassword }, { user }) => {
-    
+
     try {
         const isValidOldPassword = await bcrypt.compare(oldPassword, user.password);
         if (!isValidOldPassword) throw new UserInputError("Incorrect old password");

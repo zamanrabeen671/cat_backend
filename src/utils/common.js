@@ -182,3 +182,12 @@ export const createWhereFilter = (filter, default_search_fields) => {
 
     return formatted_filter;
 }
+
+/**
+ * 
+ * @param {*} user 
+ * @returns 
+ */
+export const getClientId = (user) => {
+    return user.isCustomerAdmin ? user.id : user.customerAdminId;
+}
