@@ -1,6 +1,6 @@
 const models = require('../models')
 const bcrypt = require('bcryptjs')
-import { paginate, paginateResults, hasPermissions, createWhereFilter, userPermissions } from "../utils/common";
+import { paginate, paginateResults, hasPermissions, createWhereFilter, userPermissions, getClientId } from "../utils/common";
 const jsonwebtoken = require('jsonwebtoken')
 require('dotenv').config()
 import {
@@ -77,6 +77,10 @@ const getAllUsers = async (root, { page = 1, perPage = 10, sortField = "id", sor
 
     const default_search_fields = ["fullName", "companyName", "email"];
     const where_filter = createWhereFilter(filter, default_search_fields);
+
+    // if the logged in user is customer admin, show him the users belongs to him
+    if (user.isCustomerAdmin)
+        where_filter.customerAdminId = getClientId(user);
 
     try {
         const users = await models.User.findAndCountAll(
