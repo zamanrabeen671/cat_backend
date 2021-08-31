@@ -106,11 +106,11 @@ const getMonthlySmeRequirements = async (root, { startDate, projectId, months = 
             throw new UserInputError(`either projectId or startDate is required`)
         }
 
-        let whereStatement = "";
+        let whereStatement = "where \"SmeRequirements\".\"clientId\" = :clientId ";
         const filters = { months, clientId: getClientId(user) };
 
         if (projectId) {
-            whereStatement = "where \"SmeRequirements\".\"projectId\" = :projectId AND \"SmeRequirements\".\"clientId\" = :clientId ";
+            whereStatement = "AND \"SmeRequirements\".\"projectId\" = :projectId ";
             filters.projectId = projectId
 
             const project = await models.Project.findByPk(projectId);
