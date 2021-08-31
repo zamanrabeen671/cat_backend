@@ -1,6 +1,6 @@
 require("dotenv").config();
 const models = require("../models");
-import { paginate, paginateResults, createWhereFilter } from "../utils/common";
+import { paginate, paginateResults, createWhereFilter, getClientId } from "../utils/common";
 import _ from "lodash";
 import { UserInputError } from "apollo-server";
 
@@ -27,7 +27,7 @@ const getSmeRequirement = async (root, { id }) => {
     }
 };
 
-const getMonthlySmeRequirements = async (root, { startDate, projectId, months = 6 }) => {
+const getMonthlySmeRequirements = async (root, { startDate, projectId, months = 6 }, { user }) => {
     try {
         // const where_filter = createWhereFilter({ projectId });
 
@@ -107,10 +107,10 @@ const getMonthlySmeRequirements = async (root, { startDate, projectId, months = 
         }
 
         let whereStatement = "";
-        const filters = { months };
+        const filters = { months, clientId: getClientId(user) };
 
         if (projectId) {
-            whereStatement = "where \"SmeRequirements\".\"projectId\" = :projectId ";
+            whereStatement = "where \"SmeRequirements\".\"projectId\" = :projectId AND \"SmeRequirements\".\"clientId\" = :clientId ";
             filters.projectId = projectId
 
             const project = await models.Project.findByPk(projectId);
@@ -169,9 +169,11 @@ const getMonthlySmeRequirements = async (root, { startDate, projectId, months = 
 
 const getAllSmeRequirements = async (
     root,
-    { page = 1, perPage = 10, sortField = "id", sortOrder = "DESC", filter }
+    { page = 1, perPage = 10, sortField = "id", sortOrder = "DESC", filter },
+    { user }
 ) => {
     const where_filter = createWhereFilter(filter);
+    where_filter.clientId = getClientId(user);
 
     try {
         const smeRequirements = await models.SmeRequirement.findAndCountAll(
@@ -206,7 +208,7 @@ const getAllSmeRequirements = async (
     }
 };
 
-const createSmeRequirements = async (root, { projectId, smeRequirements }) => {
+const createSmeRequirements = async (root, { projectId, smeRequirements }, { user }) => {
 
     const project = await models.Project.findByPk(projectId);
     if (!project) {
@@ -218,6 +220,7 @@ const createSmeRequirements = async (root, { projectId, smeRequirements }) => {
     }
 
     try {
+        const loggedInUser = user;
         const createdSmeRequirements = await models.sequelize.transaction(
             async (t) => {
                 const businessUnitIds = _.uniq(_.map(smeRequirements, 'businessUnitId'));
@@ -237,7 +240,8 @@ const createSmeRequirements = async (root, { projectId, smeRequirements }) => {
                         businessUnitId: smeRequirement.businessUnitId,
                         startDate: smeRequirement.startDate,
                         endDate: smeRequirement.endDate,
-                        employees: smeRequirement.employees
+                        employees: smeRequirement.employees,
+                        clientId: getClientId(loggedInUser),
                     })) :
                     null;
 

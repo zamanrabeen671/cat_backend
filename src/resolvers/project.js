@@ -51,7 +51,7 @@ const getProject = async (root, { id }) => {
     }
 }
 
-const getProjectHeatMap = async (root, { id }) => {
+const getProjectHeatMap = async (root, { id }, { user }) => {
     try {
         const project = await models.Project.findByPk(id);
         if (!project) {
@@ -103,7 +103,7 @@ const getProjectHeatMap = async (root, { id }) => {
     }
 }
 
-const getProjectForecastsByBu = async (root, { startDate, endDate }) => {
+const getProjectForecastsByBu = async (root, { startDate, endDate }, { user }) => {
     try {
         const projectWithForecasts = await models.ProjectForecast.findAll({
             attributes: [
@@ -127,6 +127,7 @@ const getProjectForecastsByBu = async (root, { startDate, endDate }) => {
                 endDate: {
                     [Op.lte]: endDate,
                 },
+                clientId: getClientId(user),
             },
             raw: true,
             nest: true,
@@ -142,8 +143,9 @@ const getProjectForecastsByBu = async (root, { startDate, endDate }) => {
     }
 }
 
-const getProjectForecastsByProjectDriver = async (root, { startDate, endDate }) => {
+const getProjectForecastsByProjectDriver = async (root, { startDate, endDate }, { user }) => {
     try {
+        const loggedInUser = user;
         const projectWithForecasts = await models.ProjectForecast.findAll({
             attributes: [
                 [models.sequelize.fn('sum', models.sequelize.literal(`CASE WHEN "ProjectForecast"."risk" = 'H' THEN 1 ELSE 0 END`)), 'high_risk'],
@@ -166,6 +168,7 @@ const getProjectForecastsByProjectDriver = async (root, { startDate, endDate }) 
                 endDate: {
                     [Op.lte]: endDate,
                 },
+                clientId: getClientId(loggedInUser),
             },
             raw: true,
             nest: true,
@@ -227,7 +230,7 @@ const getAllProjects = async (root, { page = 1, perPage = 10, sortField = "id", 
     }
 }
 
-const getAllProjectsHeatMap = async (root, { page = 1, perPage = 10, sortField = "startDate", sortOrder = "ASC", filter }) => {
+const getAllProjectsHeatMap = async (root, { page = 1, perPage = 10, sortField = "startDate", sortOrder = "ASC", filter }, { user }) => {
     const default_search_fields = ["name"];
     const where_filter = createWhereFilter(filter, default_search_fields);
     const impacted_bu_where_filter = {};
@@ -246,6 +249,8 @@ const getAllProjectsHeatMap = async (root, { page = 1, perPage = 10, sortField =
 
         // delete where_filter.impactedBusinessUnitIds;
     }
+
+    where_filter.clientId = getClientId(user);
 
     const offset = ((page - 1) * perPage);
     const limit = perPage;
@@ -404,7 +409,7 @@ const createProject = async (root, { name, businessUnitId, impactedBusinessUnits
                 projectId: project.id,
                 name: projectPhase.name,
                 startDate: projectPhase.startDate,
-                endDate: projectPhase.endDate
+                endDate: projectPhase.endDate,
             })) : null;
 
             if (projectPhasesWithRelation)
@@ -426,6 +431,7 @@ const createProject = async (root, { name, businessUnitId, impactedBusinessUnits
                         startDate: projectForecasts[i].startDate,
                         endDate: projectForecasts[i].endDate,
                         risk: projectForecasts[i].risk,
+                        clientId: getClientId(loggedInUser),
                     }
                 }
 
@@ -453,7 +459,7 @@ const createProject = async (root, { name, businessUnitId, impactedBusinessUnits
     }
 }
 
-const updateProject = async (root, { id, name, businessUnitId, impactedBusinessUnits, projectSponsor, businessOwner, projectDriver, startDate, endDate, status = true, changeLeaderId, projectPhases, projectForecasts }) => {
+const updateProject = async (root, { id, name, businessUnitId, impactedBusinessUnits, projectSponsor, businessOwner, projectDriver, startDate, endDate, status = true, changeLeaderId, projectPhases, projectForecasts }, { user }) => {
 
     // validate existence of record for the provided ID
     const project = await models.Project.findByPk(id);
@@ -463,6 +469,7 @@ const updateProject = async (root, { id, name, businessUnitId, impactedBusinessU
 
     // update the record if no error found
     try {
+        const loggedInUser = user;
         const updatedProject = await models.sequelize.transaction(async (t) => {
 
             await models.Project.update(
@@ -514,6 +521,7 @@ const updateProject = async (root, { id, name, businessUnitId, impactedBusinessU
                 startDate: projectForecast.startDate,
                 endDate: projectForecast.endDate,
                 risk: projectForecast.risk,
+                clientId: getClientId(loggedInUser),
             })) : null;
 
             if (projectPhasesWithRelation)

@@ -1,6 +1,6 @@
 require('dotenv').config()
 const models = require('../models')
-import { paginate, paginateResults, createWhereFilter } from "../utils/common";
+import { paginate, paginateResults, createWhereFilter, getClientId } from "../utils/common";
 
 const getRole = async (root, { id }) => {
     try {
@@ -18,9 +18,11 @@ const getRole = async (root, { id }) => {
     }
 }
 
-const getAllRoles = async (root, { page = 1, perPage = 10, sortField = "id", sortOrder = "DESC", filter }) => {
+const getAllRoles = async (root, { page = 1, perPage = 10, sortField = "id", sortOrder = "DESC", filter }, { user }) => {
     const default_search_fields = ["name"];
     const where_filter = createWhereFilter(filter, default_search_fields);
+    const loggedInUser = user;
+    where_filter.clientId = getClientId(loggedInUser);
 
     try {
         const roles = await models.Role.findAndCountAll(
@@ -49,13 +51,15 @@ const getAllRoles = async (root, { page = 1, perPage = 10, sortField = "id", sor
 }
 
 
-const createRole = async (root, { name, description, permissions }) => {
+const createRole = async (root, { name, description, permissions }, { user }) => {
     try {
+        const loggedInUser = user;
         const createdRole = await models.sequelize.transaction(async (t) => {
 
             const role = await models.Role.create({
                 name,
                 description,
+                clientId: getClientId(loggedInUser),
             }, { transaction: t });
 
             await role.setPermissions(permissions, { transaction: t });

@@ -14,6 +14,9 @@ module.exports = (sequelize, DataTypes) => {
 
     BusinessUnit.associate = function (models) {
         models.BusinessUnit.belongsTo(models.BusinessUnit, { as: 'parentBusinessUnit', foreignKey: 'parentBusinessUnitId' })
+
+        models.BusinessUnit.belongsTo(models.User, { as: 'client', foreignKey: 'clientId' });
+        models.User.hasMany(models.BusinessUnit, { as: 'clientBusinessUnits', foreignKey: 'clientId' });
     }
 
     return BusinessUnit;

@@ -16,6 +16,9 @@ module.exports = (sequelize, DataTypes) => {
         models.Project.hasMany(models.ProjectForecast, { as: 'projectForecasts', foreignKey: 'projectId' });
         models.BusinessUnit.hasMany(models.ProjectForecast, { as: 'forecasts', foreignKey: 'businessUnitId' });
 
+        models.ProjectForecast.belongsTo(models.User, { as: 'client', foreignKey: 'clientId' });
+        models.User.hasMany(models.ProjectForecast, { as: 'clientProjectForecasts', foreignKey: 'clientId' });
+
     }
 
     return ProjectForecast;

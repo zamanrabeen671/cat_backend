@@ -1,5 +1,5 @@
 const models = require('../models');
-import { paginate, paginateResults, createWhereFilter } from "../utils/common";
+import { paginate, paginateResults, createWhereFilter, getClientId } from "../utils/common";
 import {
     ApolloError, UserInputError
 } from "apollo-server";
@@ -15,11 +15,12 @@ export default {
                 throw new Error(error.message)
             }
         },
-        async allBusinessUnits(root, { page = 1, perPage = 10, sortField = "id", sortOrder = "DESC", filter }) {
+        async allBusinessUnits(root, { page = 1, perPage = 10, sortField = "id", sortOrder = "DESC", filter }, { user }) {
             const default_search_fields = ["name"];
             const where_filter = createWhereFilter(filter, default_search_fields);
             const project_where_filter = where_filter && where_filter.projectId ? { id: where_filter.projectId } : null;
             delete where_filter.projectId;
+            where_filter.clientId = getClientId(user);
             try {
                 // models.guard.init().allow('admin').to(['view', 'edit']).on('blog').commit();
                 // models.User.findByPk(1).assignRole('admin')
@@ -56,15 +57,17 @@ export default {
         },
     },
     Mutation: {
-        async createBusinessUnit(root, { name, geography, fte, description, status, parentBusinessUnitId }) {
+        async createBusinessUnit(root, { name, geography, fte, description, status, parentBusinessUnitId }, { user }) {
             try {
+                const loggedInUser = user;
                 const businessUnit = await models.BusinessUnit.create({
                     name,
                     geography,
                     fte,
                     description,
                     status,
-                    parentBusinessUnitId
+                    parentBusinessUnitId,
+                    clientId: getClientId(loggedInUser),
                 });
 
                 return businessUnit;
