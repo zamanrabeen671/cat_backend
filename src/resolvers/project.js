@@ -188,7 +188,7 @@ const getProjectForecastsByProjectDriver = async (root, { startDate, endDate }) 
     }
 }
 
-const getAllProjects = async (root, { page = 1, perPage = 10, sortField = "id", sortOrder = "DESC", filter }, {user}) => {
+const getAllProjects = async (root, { page = 1, perPage = 10, sortField = "id", sortOrder = "DESC", filter }, { user }) => {
     const default_search_fields = ["name"];
     const where_filter = createWhereFilter(filter, default_search_fields);
     if (filter && filter.endDate__gte) {
@@ -271,7 +271,7 @@ const getAllProjectsHeatMap = async (root, { page = 1, perPage = 10, sortField =
                     {
                         model: models.BusinessUnit,
                         as: 'impactedBusinessUnits',
-                        required: true,
+                        required: false,
                         // where: impacted_bu_where_filter,
                         include: {
                             model: models.ProjectForecast,
@@ -280,6 +280,33 @@ const getAllProjectsHeatMap = async (root, { page = 1, perPage = 10, sortField =
                             where: {
                                 projectId: { [Op.col]: "Project.id" },
                             }
+                        },
+                    },
+                    {
+                        model: models.ChangeAssessment,
+                        as: 'changeAssessments',
+                        required: false,
+                        include: {
+                            model: models.ChangeAssessmentValue,
+                            as: "changeAssessmentValues",
+                            required: false,
+                            include: [
+                                {
+                                    model: models.AssessmentType,
+                                    as: "assessmentType",
+                                    required: false,
+                                },
+                                {
+                                    model: models.AssessmentSubType,
+                                    as: "assessmentSubType",
+                                    required: false,
+                                },
+                                {
+                                    model: models.AssessmentValue,
+                                    as: "assessmentValue",
+                                    required: false,
+                                },
+                            ]
                         },
                     },
                 ],
@@ -293,11 +320,63 @@ const getAllProjectsHeatMap = async (root, { page = 1, perPage = 10, sortField =
             },
         );
 
+
+        if (projects.rows && projects.rows.length) {
+            projects.rows.forEach((project, projectIndex) => {
+                if (project.changeAssessments && project.changeAssessments.length) {
+                    project.changeAssessments.forEach((changeAssessment, changeAssessmentIndex) => {
+                        projects.rows[projectIndex].changeAssessments[changeAssessmentIndex] = transformChangeAssessment(changeAssessment);
+                    });
+                }
+            })
+        }
+
         return paginateResults(projects.rows, projects.count);
     } catch (error) {
         console.log(error);
         throw new Error(error.message)
     }
+}
+
+const transformChangeAssessment = (changeAssessment) => {
+    const overallChangeImpacts = changeAssessment
+        .changeAssessmentValues
+        .filter(
+            changeAssessmentValue => (
+                changeAssessmentValue.assessmentSubTypeId >= 1 &&
+                changeAssessmentValue.assessmentSubTypeId <= 48 &&
+                changeAssessmentValue.assessmentSubTypeId != 6 &&
+                changeAssessmentValue.assessmentSubTypeId != 20
+            )
+        );
+
+    const overallChangeImpactValue = overallChangeImpacts.reduce((a, { assessmentValue: { rating } }) => a + rating, 0);
+
+    const changeManagementImpacts = overallChangeImpacts.filter(overallChangeImpact => overallChangeImpact.assessmentSectionId === 4);
+
+    const scaleEffortValues = overallChangeImpacts.filter(overallChangeImpact => overallChangeImpact.assessmentSubType.name === "Rating - Scale/Effort");
+    const overallChangeMgtImpactValue1 = scaleEffortValues.reduce((a, { assessmentValue: { rating } }) => a + rating, 0);
+
+    const challengeValues = overallChangeImpacts.filter(overallChangeImpact => overallChangeImpact.assessmentSubType.name === "Rating - Challenge");
+    const overallChangeMgtImpactValue2 = challengeValues.reduce((a, { assessmentValue: { rating } }) => a + rating, 0);
+
+    const overallChangeMgtImpactValues = [overallChangeMgtImpactValue1, overallChangeMgtImpactValue2]
+
+    return {
+        id: changeAssessment.id,
+        projectId: changeAssessment.projectId,
+        project: changeAssessment.project,
+        businessUnitId: changeAssessment.businessUnitId,
+        overallChangeImpactValue: overallChangeImpactValue,
+        changeManagementImpacts: changeManagementImpacts,
+        overallChangeMgtImpactValues: overallChangeMgtImpactValues,
+        q1: changeAssessment.q1,
+        q2: changeAssessment.q2,
+        q3: changeAssessment.q3,
+        q4: changeAssessment.q4,
+        createdAt: changeAssessment.createdAt,
+        updatedAt: changeAssessment.updatedAt,
+    };
 }
 
 const createProject = async (root, { name, businessUnitId, impactedBusinessUnits, projectSponsor, businessOwner, projectDriver, startDate, endDate, changeLeaderId, status = true, projectPhases, projectForecasts }, { user }) => {

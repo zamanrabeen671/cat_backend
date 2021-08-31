@@ -28,6 +28,7 @@ type ProjectHeatMap {
   businessUnitId: Int!
   businessUnit: BusinessUnitWithForecast!
   impactedBusinessUnits: [BusinessUnitWithForecast!]
+  changeAssessments: [AssessmentOverview]
 }
 
 type ProjectMinimal {
