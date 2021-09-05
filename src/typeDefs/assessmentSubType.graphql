@@ -3,5 +3,29 @@ type AssessmentSubType {
   name: String!
   description: String!
   assessmentTypeId: Int!
+  assessmentType: AssessmentType
   assessmentValues: [AssessmentValue!]
+}
+
+type AssessmentSubTypePage {
+  items: [AssessmentSubType]
+  totalCount: Int
+}
+
+input AssessmentSubTypeFilter {
+  id: Int
+  name: String
+  description: String
+  assessmentTypeId: Int
+}
+
+extend type Query {
+  assessmentSubType(id: Int!): AssessmentSubType
+  allAssessmentSubTypes(
+    page: Int
+    perPage: Int
+    sortField: String
+    sortOrder: String
+    filter: AssessmentSubTypeFilter
+  ): AssessmentSubTypePage
 }

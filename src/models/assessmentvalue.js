@@ -9,7 +9,8 @@ module.exports = (sequelize, DataTypes) => {
     });
 
     AssessmentValue.associate = function (models) {
-        // define association here
+        models.AssessmentValue.belongsTo(models.AssessmentSubType, { as: 'assessmentSubType', foreignKey: 'assessmentSubTypeId' });
+        models.AssessmentSubType.hasMany(models.AssessmentValue, { as: 'assessmentValues', foreignKey: 'assessmentSubTypeId' });
     };
 
     return AssessmentValue;

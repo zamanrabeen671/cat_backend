@@ -5,3 +5,42 @@ type AssessmentType {
   assessmentSectionId: Int!
   assessmentSubTypes: [AssessmentSubType!]
 }
+
+type AssessmentTypePage {
+  items: [AssessmentType]
+  totalCount: Int
+}
+
+input AssessmentTypeFilter {
+  id: Int
+  name: String
+  description: String
+  assessmentSectionId: Int
+}
+
+input AssessmentValueInput {
+  id: Int!
+  nature: String!
+  description: String!
+}
+
+extend type Query {
+  assessmentType(id: Int!): AssessmentType
+  allAssessmentTypes(
+    page: Int
+    perPage: Int
+    sortField: String
+    sortOrder: String
+    filter: AssessmentTypeFilter
+  ): AssessmentTypePage
+}
+
+extend type Mutation {
+  updateAssessmentType(
+    id: Int!
+    assessmentTypeDescription: String!
+    assessmentSubTypeId: Int!
+    assessmentSubTypeDescription: String!
+    assessmentValues: [AssessmentValueInput!]!
+  ): AssessmentType!
+}

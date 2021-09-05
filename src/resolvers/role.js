@@ -54,6 +54,8 @@ const getAllRoles = async (root, { page = 1, perPage = 10, sortField = "id", sor
 const createRole = async (root, { name, description, permissions }, { user }) => {
     try {
         const loggedInUser = user;
+
+        console.log(loggedInUser, getClientId(loggedInUser))
         const createdRole = await models.sequelize.transaction(async (t) => {
 
             const role = await models.Role.create({

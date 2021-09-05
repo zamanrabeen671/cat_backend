@@ -18,9 +18,12 @@ module.exports = {
 
         await queryInterface.bulkInsert("Users", [
             {
-                surname: "admin1",
-                firstName: "customer",
-                fullName: "customer admin1",
+                companyName: "Demo Company",
+                location: "Bangalore",
+                industry: "Demo Industry",
+                isManagedService: true,
+                firstName: "customer admin1",
+                fullName:  "customer admin1",
                 email: "customeradmin1@gordion.com",
                 password: await bcrypt.hash(password, 10),
                 isSuperAdmin: false,

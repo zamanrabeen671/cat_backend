@@ -16,6 +16,8 @@ import {
     projectResolver,
     changeAssessmentResolver,
     assessmentSectionResolver,
+    assessmentTypeResolver,
+    assessmentSubTypeResolver,
     assessmentValueResolver,
     smeRequirementsResolver,
     milestoneResolver,
@@ -61,7 +63,7 @@ const context = async ({ req }) => {
 
 const server = new ApolloServer({
     typeDefs: [baseTypeDefs, ...typeDefs],
-    resolvers: _.merge({}, baseResolver, userResolver, roleResolver, permissionResolver, businessUnitResolver, userLoginActivityResolver, masterDataResolver, masterDataValueResolver, projectResolver, changeAssessmentResolver, assessmentSectionResolver, assessmentValueResolver, smeRequirementsResolver, milestoneResolver),
+    resolvers: _.merge({}, baseResolver, userResolver, roleResolver, permissionResolver, businessUnitResolver, userLoginActivityResolver, masterDataResolver, masterDataValueResolver, projectResolver, changeAssessmentResolver, assessmentSectionResolver, assessmentTypeResolver, assessmentSubTypeResolver, assessmentValueResolver, smeRequirementsResolver, milestoneResolver),
     context,
     introspection: true,
     playground: true,

@@ -9,6 +9,8 @@ import masterDataValueResolver from "./masterDataValue";
 import projectResolver from "./project";
 import changeAssessmentResolver from "./changeAssessment";
 import assessmentSectionResolver from "./assessmentSection";
+import assessmentTypeResolver from "./assessmentType";
+import assessmentSubTypeResolver from "./assessmentSubType";
 import assessmentValueResolver from "./assessmentValue";
 import smeRequirementsResolver from "./smeRequirements";
 import milestoneResolver from "./milestone";
@@ -25,6 +27,8 @@ export {
     projectResolver,
     changeAssessmentResolver,
     assessmentSectionResolver,
+    assessmentTypeResolver,
+    assessmentSubTypeResolver,
     assessmentValueResolver,
     smeRequirementsResolver,
     milestoneResolver,

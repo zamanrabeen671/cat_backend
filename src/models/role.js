@@ -22,6 +22,10 @@ module.exports = (sequelize, DataTypes) => {
     Role.associate = function (models) {
         models.Role.hasMany(models.Role, { as: 'ChildRoles', foreignKey: 'parentId' });
         models.Role.belongsTo(models.Role, { foreignKey: 'parentId', as: 'Parent' });
+
+
+        models.Role.belongsTo(models.User, { as: 'client', foreignKey: 'clientId' });
+        models.User.hasMany(models.Role, { as: 'clientRoles', foreignKey: 'clientId' });
     }
 
     return Role;

@@ -84,6 +84,7 @@ const getAssessmentOverview = async (
     { projectId, businessUnitId }
 ) => {
     const where_filter = { projectId, businessUnitId };
+    const changeComponentsId = 2;
 
     try {
         const changeAssessments = await models.ChangeAssessment.findAndCountAll(
@@ -160,7 +161,7 @@ const getAssessmentOverview = async (
 
         const overallChangeImpactValue = overallChangeImpacts.reduce((a, { assessmentValue: { rating } }) => a + rating, 0);
 
-        const changeManagementImpacts = overallChangeImpacts.filter(overallChangeImpact => overallChangeImpact.assessmentSectionId === 4);
+        const changeManagementImpacts = overallChangeImpacts.filter(overallChangeImpact => overallChangeImpact.assessmentSectionId === changeComponentsId);
 
         const scaleEffortValues = overallChangeImpacts.filter(overallChangeImpact => overallChangeImpact.assessmentSubType.name === "Rating - Scale/Effort");
         const overallChangeMgtImpactValue1 = scaleEffortValues.reduce((a, { assessmentValue: { rating } }) => a + rating, 0);

@@ -58,6 +58,7 @@ const getAllAssessmentSections = async (
                                 },
                             },
                         },
+                        distinct: true,
                     },
                     { page, perPage },
                     [

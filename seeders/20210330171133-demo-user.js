@@ -20,6 +20,7 @@ module.exports = {
             {
                 surname: "admin",
                 firstName: "super",
+                fullName:  "super admin",
                 email: "superadmin@gordian.com",
                 password: await bcrypt.hash(password, 10),
                 isSuperAdmin: true,
