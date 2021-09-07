@@ -85,4 +85,5 @@ extend type Mutation {
         oldPassword: String!
         newPassword: String!
     ): AuthPayload!
+    setNewPassword(email: String!): Void
 }

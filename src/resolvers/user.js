@@ -244,6 +244,9 @@ const updateUser = async (root, { id, surname, firstName, fullName, email, compa
 
         return updatedUser;
     } catch (error) {
+        if (error.name === "UserInputError")
+            throw new UserInputError(error.message)
+        console.log(error)
         throw new Error(error.message)
     }
 }
@@ -389,6 +392,46 @@ const assignRole = async (root, { userId, roleId }) => {
     }
 }
 
+const setNewPassword = async (_, { email }) => {
+    const user = await models.User.findOne({
+        where: {
+            email,
+        }
+    });
+    if (!user) {
+        throw new UserInputError(`no user found with email ${email}`)
+    }
+
+    const newPassword = Math.random() // Generate random number, eg: 0.123456
+        .toString(36) // Convert  to base-36 : "0.4fzyo82mvyr"
+        .slice(-8); // Cut off last 8 characters : "yo82mvyr"
+    const hashedPassword = await bcrypt.hash(newPassword, 10);
+
+    try {
+        await models.User.update({
+            password: hashedPassword,
+        }, {
+            where: { id: user.id },
+            returning: true,
+            plain: true
+        });
+
+        sendMail({
+            to: email,
+            subject: `Your Password for TCSCAT`,
+            text: `Your new Password for TCSCAT is: ${newPassword}`,
+            html: `Your new Password for TCSCAT is: <strong>${newPassword}</strong>`,
+        })
+
+        return true;
+    } catch (error) {
+        if (error.name === "UserInputError")
+            throw new UserInputError(error.message)
+        console.log(error)
+        throw new Error(error.message)
+    }
+}
+
 export default {
     Query: {
         me: getUser,
@@ -400,7 +443,8 @@ export default {
         updateUser,
         login,
         changePassword,
-        assignRole
+        assignRole,
+        setNewPassword,
     }
 
 }
