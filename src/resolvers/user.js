@@ -1,6 +1,6 @@
 const models = require('../models')
 const bcrypt = require('bcryptjs')
-import { paginate, paginateResults, hasPermissions, createWhereFilter, userPermissions, getClientId } from "../utils/common";
+import { paginate, paginateResults, hasPermissions, createWhereFilter, userPermissions, getClientId, sendMail } from "../utils/common";
 const jsonwebtoken = require('jsonwebtoken')
 require('dotenv').config()
 import {
@@ -147,7 +147,10 @@ const createUser = async (root, { surname, firstName, fullName, email, companyNa
     //     }
     // }
 
-    const hashedPassword = await bcrypt.hash("123", 10);
+    const newPassword = Math.random() // Generate random number, eg: 0.123456
+        .toString(36) // Convert  to base-36 : "0.4fzyo82mvyr"
+        .slice(-8); // Cut off last 8 characters : "yo82mvyr"
+    const hashedPassword = await bcrypt.hash(newPassword, 10);
 
     try {
         const createdUser = await models.sequelize.transaction(async (t) => {
@@ -179,6 +182,12 @@ const createUser = async (root, { surname, firstName, fullName, email, companyNa
 
         // If the execution reaches this line, the transaction has been committed successfully
         // `result` is whatever was returned from the transaction callback (the `user`, in this case)
+        sendMail({
+            to: email,
+            subject: `Your Password for TCSCAT`,
+            text: `Your Password for TCSCAT is: ${newPassword}`,
+            html: `Your Password for TCSCAT is: <strong>${newPassword}</strong>`,
+        })
         return await getUser(null, { id: createdUser.id })
 
     } catch (error) {

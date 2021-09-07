@@ -1,5 +1,7 @@
+require('dotenv').config()
 import models from "../models";
 import { Op } from "sequelize";
+import nodemailer from "nodemailer";
 
 export const paginate = (query, { page, perPage }, { sortField, sortOrder }) => {
     const offset = ((page - 1) * perPage);
@@ -190,4 +192,39 @@ export const createWhereFilter = (filter, default_search_fields) => {
  */
 export const getClientId = (user) => {
     return user.isCustomerAdmin ? user.id : user.customerAdminId;
+}
+
+export const sendMail = async ({ to, subject, text, html }) => {
+    try {
+        // create reusable transporter object using the default SMTP transport
+        const transporter = nodemailer.createTransport({
+            host: process.env.MAIL_HOST,
+            port: 465,
+            requireTLS: true,
+            secure: true, // true for 465, false for other ports
+            auth: {
+                user: process.env.MAIL_USERNAME, // generated ethereal user
+                pass: process.env.MAIL_PASSWORD, // generated ethereal password
+            },
+            tls: {
+                rejectUnauthorized: false
+            }
+        });
+
+        // send mail with defined transport object
+        let info = await transporter.sendMail({
+            from: process.env.MAIL_USERNAME, // sender address
+            to, // list of receivers
+            subject, // Subject line
+            text, // plain text body
+            html, // html body
+        });
+
+        console.log("Message sent: %s", info.messageId);
+
+        // Preview only available when sending through an Ethereal account
+        console.log("Preview URL: %s", nodemailer.getTestMessageUrl(info));
+    } catch (error) {
+        console.log(error)
+    }
 }
