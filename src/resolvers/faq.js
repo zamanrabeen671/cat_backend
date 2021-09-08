@@ -63,7 +63,7 @@ const createFaq = async (root, { question, answer }, { user }) => {
     }
 }
 
-const updateFaq = async (root, { question, answer }) => {
+const updateFaq = async (root, { id, question, answer }) => {
 
     // validate existence of record for the provided ID
     const faq = await models.Faq.findByPk(id);
