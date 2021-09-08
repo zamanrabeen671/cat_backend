@@ -14,6 +14,7 @@ import assessmentSubTypeResolver from "./assessmentSubType";
 import assessmentValueResolver from "./assessmentValue";
 import smeRequirementsResolver from "./smeRequirements";
 import milestoneResolver from "./milestone";
+import faqResolver from "./faq";
 
 export {
     baseResolver,
@@ -32,4 +33,5 @@ export {
     assessmentValueResolver,
     smeRequirementsResolver,
     milestoneResolver,
+    faqResolver,
 };

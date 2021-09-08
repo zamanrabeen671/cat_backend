@@ -1,0 +1,31 @@
+type Faq {
+  id: Int!
+  question: String!
+  answer: String!
+}
+
+input FaqFilter {
+  q: String
+  id: Int
+  question: String
+  answer: String
+}
+type FaqPage {
+  items: [Faq]
+  totalCount: Int
+}
+extend type Query {
+  faq(id: Int!): Faq
+  allFaqs(
+    page: Int
+    perPage: Int
+    sortField: String
+    sortOrder: String
+    filter: FaqFilter
+  ): FaqPage
+}
+extend type Mutation {
+  createFaq(question: String!, answer: String!): Faq!
+  updateFaq(id: Int!, question: String, answer: String): Faq!
+  deleteFaq(id: Int): Void
+}
