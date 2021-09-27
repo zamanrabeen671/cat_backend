@@ -7,7 +7,7 @@
     "migrate": " sequelize db:migrate",
     "seed": " sequelize db:seed:all",
     "dev": "nodemon src/server --exec babel-node -e js",
-    "start": "nodemon src/server --exec babel-node -e js",
+    "start": "npx nodemon src/server --exec babel-node -e js",
     "test": "echo \"Error: no test specified\" && exit 1",
     "debug": "nodemon --inspect src/server --exec babel-node -e js"
   },
