@@ -192,6 +192,7 @@ const getProjectForecastsByProjectDriver = async (root, { startDate, endDate }, 
 }
 
 const getAllProjects = async (root, { page = 1, perPage = 10, sortField = "id", sortOrder = "DESC", filter }, { user }) => {
+    console.log("user:", JSON.parse(JSON.stringify(user)), "getClientId: ", getClientId(user))
     const default_search_fields = ["name"];
     const where_filter = createWhereFilter(filter, default_search_fields);
     if (filter && filter.endDate__gte) {
