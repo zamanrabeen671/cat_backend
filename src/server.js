@@ -46,6 +46,7 @@ const baseTypeDefs = gql`
 `
 
 const context = async ({ req }) => {
+    console.log("request_url:", req.headers)
     if (req.body.query.match("login") || req.body.query.match("setNewPassword")) return {};
     // if (req.body.query.match("IntrospectionQuery")) return {};
     // console.log(req.body.query)
