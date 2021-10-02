@@ -52,7 +52,7 @@ const context = async ({ req }) => {
     // console.log(req.body.query)
 
     const authorizationHeader = req.headers.authorization || '';
-    const impersonate_id = req.headers.impersonate_id;
+    const impersonate_id = req.headers.impersonateid;
     const token = authorizationHeader.split(' ')[1];
 
     if (!token) throw new AuthenticationError("Authentication token is required.")
