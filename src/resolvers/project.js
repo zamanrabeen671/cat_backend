@@ -156,6 +156,7 @@ const getProjectForecastsByProjectDriver = async (root, { startDate, endDate }, 
                 {
                     model: models.Project,
                     as: "project",
+                    required: true,
                     attributes: ["projectDriver"],
                     include: []
                 }

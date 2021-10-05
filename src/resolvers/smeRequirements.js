@@ -266,7 +266,7 @@ const createSmeRequirements = async (root, { projectId, smeRequirements }, { use
     }
 };
 
-const updateSmeRequirements = async (root, { projectId, smeRequirements }) => {
+const updateSmeRequirements = async (root, { projectId, smeRequirements }, { user }) => {
     const project = await models.Project.findByPk(projectId);
     if (!project) {
         throw new UserInputError(`no record found for the projectId: ${projectId}`)
@@ -278,6 +278,7 @@ const updateSmeRequirements = async (root, { projectId, smeRequirements }) => {
 
     // update the record if no error found
     try {
+        const loggedInUser = user;
         const updatedSmeRequirements = await models.sequelize.transaction(
             async (t) => {
                 const businessUnitIds = _.uniq(_.map(smeRequirements, 'businessUnitId'));
@@ -308,7 +309,8 @@ const updateSmeRequirements = async (root, { projectId, smeRequirements }) => {
                         businessUnitId: smeRequirement.businessUnitId,
                         startDate: smeRequirement.startDate,
                         endDate: smeRequirement.endDate,
-                        employees: smeRequirement.employees
+                        employees: smeRequirement.employees,
+                        clientId: getClientId(loggedInUser),
                     })) :
                     null;
 
